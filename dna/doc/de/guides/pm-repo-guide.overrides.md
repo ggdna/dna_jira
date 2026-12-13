@@ -1,26 +1,27 @@
-## @tools Die Stories mit Jira abgleichen <a id="sync-the-stories-with-jira"></a>
+## @tools Die Epics und Tickets mit Jira abgleichen <a id="sync-the-epics-and-tickets-with-jira"></a>
 
-- Nur User Stories gehen nach Jira; Tickets bleiben im Repo, und eine
-  Story verlinkt ihre Tickets
+- Die Epics und die Tickets gehen nach Jira; ein Epic ist ein Vorgang vom
+  Typ `Epic`, jedes seiner Tickets ein Vorgang, der mit ihm verknüpft ist.
+  Fertige, die noch nicht in Jira sind, bleiben draußen
 - `jira.jsonc` im Wurzelordner des Repos hält die Einstellungen des
-  Syncs; nur ein Repo, das sie hat, gleicht seine Stories ab
-- Der [Leitfaden Jira-Sync](jira-sync-guide.md) sagt, wie,
-  `/gg-story` führt ihn aus: Er bringt Schätzung und Status jeder Story
-  in Takt mit ihren Tickets, schlägt Stories für Tickets ohne Story vor,
-  zeigt, was auf jeder Seite neu ist oder sich geändert hat, arbeitet die
-  Änderungen aus Jira in die Stories ein, lässt den Product Owner
-  freigeben, was nach Jira geht, und überträgt es mit `gg jira push`
-- Den Sync startet der Product Owner oder die Projektleitung, nie ein
-  Entwickler
-- Eine neue Story erreicht Jira erst, wenn der Product Owner sie im Sync
-  freigibt
-- Eine Story, die in Jira ist und bei der sich nur Schätzung oder Status
-  geändert haben, geht ohne Nachfrage nach Jira: `gg jira push` zieht den
-  Vorgang entlang der Status von `jira.jsonc` weiter, so wird eine Story,
-  deren Tickets alle fertig sind, auch in Jira geschlossen. Jeder Status
-  einer Story braucht dort einen Weg in `statuses`
-- Eine neue Story bekommt den Schlüssel, den Jira ihr gibt, in ihren
-  Dateinamen, ihre Titelzeile und jeden Link auf sie
+  Syncs; nur ein Repo, das sie hat, gleicht ab
+- Der [Leitfaden Jira-Sync](jira-sync-guide.md) sagt, wie. Nichts wird von
+  selbst abgeglichen: Der Coding-Agent stößt jeden Sync mit `gg jira` an,
+  für die Dateien, die er gerade angelegt oder geändert hat, und überträgt
+  sie, sobald der Nutzer zugestimmt hat; `/gg-epic` führt die ganze Runde
+  aus
+- Ein neues Epic erreicht Jira erst, wenn der Product Owner es freigibt
+- Ein Epic oder Ticket, das in Jira ist und bei dem sich nur Schätzung
+  oder Status geändert haben, geht ohne Nachfrage nach Jira: `gg jira
+  push` zieht den Vorgang entlang der Status von `jira.jsonc` weiter, so
+  wird ein Epic, dessen Tickets alle fertig sind, auch in Jira
+  geschlossen. Jeder Status braucht dort einen Weg in `statuses`
+- Der Sync legt nie einen Sprint an: Ein Ticket in keinem aktiven oder
+  künftigen Sprint kommt in den Sprint aus `jira.jsonc`; eines, das in
+  Jira eingeplant ist, bleibt in seinem Sprint. Epics sind in keinem
+  Sprint
+- Ein neues Epic oder Ticket bekommt den Schlüssel, den Jira ihm gibt, in
+  seinen Dateinamen, seine Titelzeile und jeden Link darauf
 - Ein Repo ohne `jira.jsonc` kann stattdessen Tickets exportieren: die
   nächsten Tickets einer Person als CSV-Datei, die Jira importiert,
   `pm/<lang>/<quarter>/exports/<yyyy>-<mm>-<dd>-<name>-sprint.csv`. Der
@@ -32,5 +33,3 @@
 - Übersetze auch die Exporte: die Zusammenfassungen und Beschreibungen,
   nie die Kopfzeile, die Schlüssel, die IDs oder die Namen, damit Jira
   jeden davon importiert
-- Ein Repo, das seine Stories abgleicht, exportiert keine Tickets: Nur
-  Stories gehen nach Jira

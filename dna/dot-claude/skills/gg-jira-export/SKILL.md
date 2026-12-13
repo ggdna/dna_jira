@@ -10,8 +10,8 @@ and work by it.
 
 ## @important Important
 
-- In a repo with `jira.jsonc` only stories go to Jira: export no tickets,
-  offer `/gg-story` instead
+- In a repo with `jira.jsonc` epics and tickets are synced: export no
+  tickets, offer `/gg-epic` instead
 - The person is required; ask for it if the user did not name one
 - Export only tickets without a Jira key, and only one sprint's worth
 - Use user names, issue types, priorities and sprint IDs exactly as the
