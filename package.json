@@ -1,0 +1,45 @@
+{
+  "name": "@ggdna/dna-jira",
+  "version": "0.1.0",
+  "description": "DNA layer: syncs the user stories of a project management repo with Jira and exports its tickets as a CSV file for the Jira import",
+  "keywords": [
+    "dna",
+    "helix",
+    "jira",
+    "conventions",
+    "scaffolding"
+  ],
+  "homepage": "https://github.com/ggdna/dna_jira",
+  "bugs": "https://github.com/ggdna/dna_jira/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ggdna/dna_jira.git"
+  },
+  "type": "module",
+  "files": [
+    "dna",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@ggdna/dna-plan": "^5.1.1"
+  },
+  "scripts": {
+    "test:dart": "dart test",
+    "test": "pnpm run test:dart",
+    "prepublishOnly": "pnpm run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "prettier": "^3.9.10"
+  }
+}
