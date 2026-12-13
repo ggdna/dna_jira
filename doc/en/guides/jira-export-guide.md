@@ -18,8 +18,8 @@ file that Jira imports: one sprint's worth, in the order of the plan.
   the first name in lower case kebab case, `<quarter>` the current
   quarter folder `<yyyy>-Q<n>`
 - It holds only tickets that are not in Jira yet, see below
-- A repo that syncs its stories with Jira, it has `jira.jsonc`, exports
-  no tickets: only stories go to Jira, see the
+- A repo that syncs its epics and tickets with Jira, it has
+  `jira.jsonc`, exports no tickets: the sync sends them, see the
   [Jira sync guide](jira-sync-guide.md)
 - It assigns tickets at export time only: who works on a ticket is never
   written into the ticket file

@@ -53,7 +53,7 @@ root
 | | | | |-anna.md
 | | | |-requirements
 | | | | |-results.md
-| | | |-stories
+| | | |-epics
 | | | | |-000-index.md
 | | | | |-007-anna-sees-the-results.md
 | | | |-team
@@ -107,9 +107,9 @@ root
   [Report to the people](#report-to-the-people)
 - `requirements` — what the product must do or be; one file per area,
   see below
-- `stories` — one file per user story, `000-index.md` lists them; a
-  story links its tickets and takes its estimate and status from them,
-  see [Keep each story in step with its tickets](#keep-each-story-in-step-with-its-tickets)
+- `epics` — one file per epic, `000-index.md` lists them; an
+  epic links its tickets and takes its estimate and status from them,
+  see [Keep each epic in step with its tickets](#keep-each-epic-in-step-with-its-tickets)
 - `team` — who works on the project and in which roles, see
   [Know the team](#know-the-team)
 - `tickets` — one plan file per ticket
@@ -381,37 +381,38 @@ root
   collects what changed for the roles and areas of the person, appends it
   and starts the file of a new quarter with the open points carried over
 
-## Derive the stories from the tickets
+## Derive the epics from the tickets
 
-The Product Owner writes the stories; the AI proposes them from the
-tickets. `/gg-story` offers it whenever tickets have no story yet:
+The Product Owner writes the epics; the AI proposes them from the
+tickets. `/gg-epic` offers it whenever tickets have no epic yet:
 
-- Find the open tickets of the current quarter that no story links in
-  its section `Tickets` and that name no story under `Contributes to`.
-  Leave out finished tickets and tickets that say `No story`: they serve
+- Find the open tickets of the current quarter that no epic links in
+  its section `Tickets` and that name no epic under `Contributes to`.
+  Leave out finished tickets and tickets that say `No epic`: they serve
   a technical goal
 - Group them by what a stakeholder gets in the end: the same goal, the
   same requirements, the same milestone, the same person who uses it
-- Propose one story per group: a title that describes the result from
-  the stakeholder's view, the story text, measurable acceptance criteria
+- Propose one epic per group: a title that describes the result from
+  the stakeholder's view, the epic text, measurable acceptance criteria
   taken from the tickets, what is not in it yet, the tickets with their
   lead and the estimate, see
-  [Keep each story in step with its tickets](#keep-each-story-in-step-with-its-tickets)
-- A story fits into one sprint. If its estimate exceeds what the team
+  [Keep each epic in step with its tickets](#keep-each-epic-in-step-with-its-tickets)
+- An epic groups several tickets and should fit into one sprint where
+  possible. If its estimate exceeds what the team
   does in one sprint, see `team/people.md`, propose to split it into
-  stories that each still bring value on their own; ask when no such
+  epics that each still bring value on their own; ask when no such
   split is found
 - Show the proposals to the Product Owner one at a time; they accept,
   change or reject each one. Write only what they accepted
-- Write an accepted story in every language with a preliminary number,
-  the next free one in `stories`, add it to `000-index.md`, and name it
+- Write an accepted epic in every language with a preliminary number,
+  the next free one in `epics`, add it to `000-index.md`, and name it
   under `Contributes to` of each of its tickets
 
-## Keep each story in step with its tickets
+## Keep each epic in step with its tickets
 
-A story is not estimated and not moved by hand: its estimate and its
-status follow the tickets it links in its section `Tickets`. `/gg-story`
-brings every story of the current quarter in step on every run:
+An epic is not estimated and not moved by hand: its estimate and its
+status follow the tickets it links in its section `Tickets`. `/gg-epic`
+brings every epic of the current quarter in step on every run:
 
 - **Estimate** — the sum of the estimates of its tickets, in person
   days. A ticket gives its estimate in the field `Estimate` of its
@@ -422,42 +423,41 @@ brings every story of the current quarter in step on every run:
 - **Status** — stays as it is while no ticket has started; before that,
   the definition of ready decides, if the repo keeps one. Once a ticket
   has started:
-  - every ticket is done: the story is done
-  - every ticket is in review or done: the story is in review
-  - otherwise: the story is in progress
-- A ticket that is reopened moves its story back. A row of `Tickets`
+  - every ticket is done: the epic is done
+  - every ticket is in review or done: the epic is in review
+  - otherwise: the epic is in progress
+- A ticket that is reopened moves its epic back. A row of `Tickets`
   without a ticket file counts as a ticket that has not started
 - Read a ticket's status from the field `Status` of its status table, or
   from `done` in `charts/schedule.md`. Use the status values the repo
-  already uses for stories and tickets, e.g. `in progress`, `review`,
+  already uses for epics and tickets, e.g. `in progress`, `review`,
   `done`; they stay the same in every language
 - Write the result into every language copy, the numbers and words in
   the language of the copy
-- Show what changed, story by story
+- Show what changed, epic by epic
 
-## Sync the stories with Jira
+## Sync the epics and tickets with Jira
 
-- Only user stories go to Jira; tickets stay in the repo, and a story
-  links its tickets
+- The epics and the tickets go to Jira; an epic is an issue of the type
+  `Epic`, each of its tickets an issue linked to it. Finished ones that
+  are not in Jira yet stay out
 - `jira.jsonc` at the root of the repo holds the settings of the sync;
-  only a repo that has it syncs its stories
-- The [Jira sync guide](jira-sync-guide.md) says how,
-  `/gg-story` runs it: it brings the estimate and status of every story
-  in step with its tickets, offers stories for the tickets that have
-  none, shows what is new or changed on each side, works the Jira changes
-  into the stories, lets the Product Owner approve
-  what goes to Jira and pushes it with `gg jira push`
-- The Product Owner or the project lead runs the sync, never a
-  developer
-- A new story reaches Jira only when the Product Owner approves it in
-  the sync
-- A story that is in Jira and whose only change is its estimate or
-  status goes to Jira without asking: `gg jira push` moves the issue
-  along the statuses of `jira.jsonc`, so a story whose tickets are all
-  done is closed in Jira too. Give every story status a path in
-  `statuses` there
-- A new story gets the key Jira gives it in its file name, its title
-  line and every link to it
+  only a repo that has it syncs
+- The [Jira sync guide](jira-sync-guide.md) says how. Nothing syncs by
+  itself: the coding agent triggers every sync with `gg jira`, for the
+  files it just created or changed, and sends them once the user agreed;
+  `/gg-epic` runs the whole round
+- A new epic reaches Jira only when the Product Owner approves it
+- An epic or ticket that is in Jira and whose only change is its estimate
+  or status goes to Jira without asking: `gg jira push` moves the issue
+  along the statuses of `jira.jsonc`, so an epic whose tickets are all
+  done is closed in Jira too. Give every status a path in `statuses`
+  there
+- The sync never creates a sprint: a ticket in no active or future sprint
+  goes into the sprint of `jira.jsonc`; one that is planned in Jira stays
+  in its sprint. Epics are in no sprint
+- A new epic or ticket gets the key Jira gives it in its file name, its
+  title line and every link to it
 - A repo without `jira.jsonc` may export tickets instead: the next
   tickets of one person as a CSV file Jira imports,
   `pm/<lang>/<quarter>/exports/<yyyy>-<mm>-<dd>-<name>-sprint.csv`. The
@@ -467,8 +467,6 @@ brings every story of the current quarter in step on every run:
 - The person is assigned at export time only, never in the ticket file
 - Translate the exports too: the summaries and descriptions, never the
   header row, the keys, the IDs or the names, so Jira imports each of them
-- A repo that syncs its stories exports no tickets: only stories go to
-  Jira
 
 ## Use the design layers
 
@@ -493,7 +491,7 @@ brings every story of the current quarter in step on every run:
 
 ## Plan a ticket
 
-The developers create the tickets; the Product Owner creates the stories.
+The developers create the tickets; the Product Owner creates the epics.
 A ticket says how a goal is reached, a technical goal included. It need
 not build a deliverable increment, and its developer may sign it off.
 
@@ -517,10 +515,10 @@ Collect the open questions; decide them with the user before implementing.
 Link the goals, requirements, milestones, decisions and topics the plan
 rests on.
 
-After creating the ticket, show the current stories and let the user
-choose the one the ticket contributes to, or `No story`. Write the choice
+After creating the ticket, show the current epics and let the user
+choose the one the ticket contributes to, or `No epic`. Write the choice
 under `Contributes to` and add the ticket to the section `Tickets` of the
-chosen story.
+chosen epic.
 
 Let the user review the plan and revise it until they confirm it.
 
@@ -528,7 +526,7 @@ Let the user review the plan and revise it until they confirm it.
 
 - Create `pm/<lang>/<quarter>/tickets/<nnn>-<title>.md`: the next free
   three-digit number of the folder, the title in English kebab case,
-  without a prefix. Stories and tickets are numbered apart
+  without a prefix. Epics and tickets are numbered apart
 - Use these sections, in this order:
 
 ```markdown
@@ -556,7 +554,7 @@ Let the user review the plan and revise it until they confirm it.
 - ⬜ The ticket was discussed with colleagues
 - ⬜ All important parts are there: task, lead, acceptance criteria, work
   steps, contributes to
-- ⬜ The ticket is assigned to a story, or `No story` is chosen
+- ⬜ The ticket is assigned to an epic, or `No epic` is chosen
 
 ## Acceptance criteria
 
@@ -580,8 +578,8 @@ Let the user review the plan and revise it until they confirm it.
   - <Goal>
 - Milestones
   - <Milestone>
-- Stories
-  - [<number>](../stories/<file>.md): <title of the story>
+- Epics
+  - [<number>](../epics/<file>.md): <title of the epic>
 
 ## Questions
 
@@ -591,8 +589,8 @@ Let the user review the plan and revise it until they confirm it.
 - **Status** — not started, in progress, in review or done, e.g. `Todo`,
   `In progress`, `Review`, `Done`; the values the repo picks stay the
   same in every language. The developers set it, never the AI; the status and the
-  estimate of the story follow it, see
-  [Keep each story in step with its tickets](#keep-each-story-in-step-with-its-tickets)
+  estimate of the epic follow it, see
+  [Keep each epic in step with its tickets](#keep-each-epic-in-step-with-its-tickets)
 - **Estimate** — in person days, `open` until it is estimated. Ask for it
   in the review of the ticket, once the ticket is fully specified, never
   when it is created
@@ -608,7 +606,7 @@ Let the user review the plan and revise it until they confirm it.
 - **Work steps** — a checkbox list in the imperative; a step has no
   ticket of its own
 - **Affected repos** — only when the ticket changes code repos
-- **Stories** — the story the ticket contributes to, or `No story` for a
+- **Epics** — the epic the ticket contributes to, or `No epic` for a
   ticket that serves a technical goal
 - **Questions** — only when there are any
 - Keep the plan short; write more only for complex tickets

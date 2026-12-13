@@ -19,8 +19,8 @@ Reihenfolge des Plans.
   ist der Vorname in Kleinbuchstaben und Kebab-Case, `<quarter>` der
   aktuelle Quartalsordner `<yyyy>-Q<n>`
 - Er enthält nur Tickets, die noch nicht in Jira sind, siehe unten
-- Ein Repo, das seine Stories mit Jira abgleicht, es hat `jira.jsonc`,
-  exportiert keine Tickets: Nur Stories gehen nach Jira, siehe den
+- Ein Repo, das seine Epics und Tickets mit Jira abgleicht, es hat
+  `jira.jsonc`, exportiert keine Tickets: Der Sync überträgt sie, siehe den
   [Leitfaden Jira-Sync](jira-sync-guide.md)
 - Er weist Tickets nur zum Zeitpunkt des Exports zu: Wer an einem Ticket
   arbeitet, wird nie in die Ticket-Datei geschrieben

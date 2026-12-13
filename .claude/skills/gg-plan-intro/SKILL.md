@@ -14,8 +14,8 @@ if any.
 - `/gg-plan-schedule` — cuts the requirements into tickets, estimates them
   and draws the time plan as a Gantt chart, optionally against a target
   date
-- `/gg-story` — takes the estimate and status of each user story from
-  its tickets and proposes stories for tickets that have none
+- `/gg-epic` — takes the estimate and status of each epic from
+  its tickets and proposes epics for tickets that have none
 - `/gg-plan-report` — collects what each person needs to hear into their
   quarterly report, as points to tick off
 
@@ -37,23 +37,23 @@ next step:
 - Requirements, no schedule, and the user wants a time plan or names a
   target date → `/gg-plan-schedule`
 - Requirements accepted → plan the tickets
-- Tickets that changed their status or estimate, or tickets no story
-  links → `/gg-story`
+- Tickets that changed their status or estimate, or tickets no epic
+  links → `/gg-epic`
 - Changes since the newest report point, or no report for the current
   quarter yet → `/gg-plan-report`
 
 ## Bring the plan to Jira
 
-- `/gg-story` — in a repo with `jira.jsonc` it also syncs the stories
-  with Jira in both directions, with `gg jira`; the Product Owner or the
-  project lead runs it
+- `/gg-epic` — in a repo with `jira.jsonc` it also syncs the epics and
+  tickets with Jira in both directions, with `gg jira`; the coding agent
+  triggers it for the files it names
 - `/gg-jira-export` — exports the next tickets of one person, one
-  sprint's worth, as a CSV file for Jira
+  sprint's worth, as a CSV file for Jira, in a repo without `jira.jsonc`
 
 Name one of them as the next step when:
 
-- The repo has `jira.jsonc` and stories that are new or changed, or the
-  user wants the changes from Jira → `/gg-story`
+- The repo has `jira.jsonc` and epics or tickets that are new or changed,
+  or the user wants the changes from Jira → `/gg-epic`
 - Planned tickets without a Jira key, the team works in Jira, and the
   repo has no `jira.jsonc` → `/gg-jira-export`
 
