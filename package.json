@@ -29,7 +29,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@ggdna/dna-plan": "^5.1.1"
+    "@ggdna/dna-plan": "^6.0.0"
   },
   "scripts": {
     "test:dart": "dart test",
