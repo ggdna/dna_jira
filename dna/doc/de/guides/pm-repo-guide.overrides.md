@@ -16,10 +16,12 @@
   push` zieht den Vorgang entlang der Status von `jira.jsonc` weiter, so
   wird ein Epic, dessen Tickets alle fertig sind, auch in Jira
   geschlossen. Jeder Status braucht dort einen Weg in `statuses`
-- Der Sync legt nie einen Sprint an: Ein Ticket in keinem aktiven oder
-  künftigen Sprint kommt in den Sprint aus `jira.jsonc`; eines, das in
-  Jira eingeplant ist, bleibt in seinem Sprint. Epics sind in keinem
-  Sprint
+- Der Sprint, den ein Ticket in seinem Feld `Sprint` nennt, wird in Jira
+  gesetzt, wenn es ihn dort gibt und er aktiv oder künftig ist. Ein
+  Ticket ohne Sprint oder mit einem Platzhalter bleibt in seinem
+  eingeplanten Sprint oder kommt in den Sprint aus `sprint` in
+  `jira.jsonc`. Der Sync legt nie einen Sprint an: Einen, den es nicht
+  gibt, meldet er, statt ihn anzulegen. Epics sind in keinem Sprint
 - Ein neues Epic oder Ticket bekommt den Schlüssel, den Jira ihm gibt, in
   seinen Dateinamen, seine Titelzeile und jeden Link darauf
 - Ein Repo ohne `jira.jsonc` kann stattdessen Tickets exportieren: die

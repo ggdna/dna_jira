@@ -12,8 +12,11 @@ them with Jira.
   becomes an issue of the type `Epic`, each of its tickets an issue linked
   to it; finished ones that are not in Jira yet stay out. Nothing syncs by
   itself: the coding agent pushes the files it names, `--all` only on
-  request. The sync never creates sprints: a ticket in no active or future
-  sprint goes into the sprint of `jira.jsonc`. The project's settings are
+  request. A ticket goes into the sprint its file names when that sprint
+  is active or future on the board `board`; one without a sprint stays in
+  its planned sprint or goes into the sprint of `jira.jsonc`. The sync
+  never creates sprints: one that does not exist is reported. The
+  project's settings are
   in `jira.jsonc`, the token in `JIRA_TOKEN`; `gg jira token` tells how to
   set it up
 - `dna/doc/en/guides/jira-export-guide.md` — how the next tickets of one
