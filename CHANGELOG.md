@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 - 2026-12-14
+
+### Changed
+
+- Send the sprint a ticket names to Jira when it is active or future on
+the board `board` of `jira.jsonc`; report a closed or unknown sprint,
+never create one
+
 ## 0.2.0 - 2026-12-14
 
 - Sync the epics and tickets of a project management repo with Jira and

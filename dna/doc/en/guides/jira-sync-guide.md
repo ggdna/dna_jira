@@ -48,12 +48,25 @@ stakeholders read the plan and where the sprints are planned.
 
 ## @sprints Know the sprints
 
-- The sync never creates a sprint; the sprints are planned in Jira
-- A ticket that is in an active or a future sprint in Jira stays there;
-  `pull --write` takes the name of that sprint into the ticket
-- A ticket that is in no sprint, or only in closed ones, goes into the
-  sprint of `sprint` in `jira.jsonc` with every push, e.g. the sprint
-  the team plans from
+- The sync never creates a sprint; the sprints are created in Jira, on
+  the board of `board` in `jira.jsonc`
+- A ticket names its sprint in the field `Sprint` of its status table:
+  what comes before the first comma, e.g. `ABC-2026-49/50` of
+  `ABC-2026-49/50, primary story`. Each push puts the ticket into that
+  sprint when it exists on the board and is active or future. The name
+  matches exactly or in any case, a leading `Sprint` does not count
+- A sprint that is closed or does not exist is reported, never created:
+  the push notes it, and the ticket is handled as one without a sprint
+- A ticket without a sprint, or with a placeholder such as `offen`, `-`
+  or `n. n.`, stays in its active or future sprint in Jira; in no sprint,
+  or only in closed ones, it goes into the sprint of `sprint` in
+  `jira.jsonc`, e.g. the sprint the team plans from
+- Without `board` the sprint a ticket names is not sent; the push notes
+  it
+- A sprint changed in Jira is a change in Jira: `pull --write` takes its
+  name into the ticket, and the file is pushed with `--resolved`
+- The dry run of `push` shows a ticket whose sprint changes as
+  `(sprint A → B)`
 - Epics are in no sprint
 
 ## @setup Set it up
@@ -79,6 +92,7 @@ stakeholders read the plan and where the sprints are planned.
   "label": "sample_pm",
   "language": "de",
   "sprint": 42,
+  "board": 313,
   "done": ["done", "Done"],
   "repoUrl": "https://dev.azure.com/org/project/_git/sample_pm",
   "repoBranch": "main",
@@ -120,6 +134,9 @@ stakeholders read the plan and where the sprints are planned.
 - `sprint` — the ID of the sprint a ticket goes into while it is in no
   active or future sprint, see [Know the sprints](#know-the-sprints);
   `null` for none
+- `board` — the ID of the agile board whose sprints the tickets name, see
+  [Know the sprints](#know-the-sprints); without it, the sprint of a
+  ticket is not sent
 - `done` — the status values of a finished epic or ticket; such a file
   without Jira key stays out of the sync
 - `repoUrl`, `repoBranch` — where the links in Jira lead: Azure DevOps or
@@ -143,7 +160,9 @@ stakeholders read the plan and where the sprints are planned.
   MCP server or the REST API: `/rest/api/2/field` lists the fields, among
   them `Epic Name` and `Epic Link`,
   `/rest/api/2/issue/createmeta/<project>/issuetypes` the issue types and
-  their fields, the board lists its sprints with their IDs
+  their fields; the ID of the board is in its URL (`rapidView=313`),
+  `/rest/agile/1.0/board/<board>/sprint` lists its sprints with their
+  IDs
 
 ## @issue Know what a file becomes in Jira
 
@@ -156,13 +175,14 @@ stakeholders read the plan and where the sprints are planned.
 | Lead | Assignee, by the Jira names of `team/people.md` |
 | Status | Jira status, along the path of `statuses` |
 | Estimate | The field `fields.estimate`, if set, e.g. Story Points |
+| Sprint of a ticket, before the first comma | The sprint of the board `board` with that name, if active or future |
 | The file | A remote link to the file, and the footer |
 | What was synced | An invisible issue property `pmRepo` with the path and hashes of both sides |
 
 - Links in the text lead to the files of the repo
 - The status table, the DoR and every section not named in `sections`
   stay in the repo
-- Jira keeps what is planned there: the sprint of a ticket, see
+- Jira keeps the sprint of a ticket that names none, see
   [Know the sprints](#know-the-sprints)
 
 ## @states Read the states
@@ -246,7 +266,7 @@ created or changed epics or tickets and the user wants them in Jira:
   token instead of a personal access token
 - Text typed in Jira often arrives as HTML; `pull` turns it into a
   Markdown draft that needs a read before it goes into the file
-- The sync creates no sprints; it assigns tickets to the sprint of
-  `jira.jsonc` only
+- The sync creates no sprints; it assigns tickets only to an active or
+  future sprint of `board` or to the sprint of `jira.jsonc`
 - An epic or ticket of an older quarter is not synced: only the current
   quarter counts

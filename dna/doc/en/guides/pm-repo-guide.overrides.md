@@ -15,9 +15,11 @@
   along the statuses of `jira.jsonc`, so an epic whose tickets are all
   done is closed in Jira too. Give every status a path in `statuses`
   there
-- The sync never creates a sprint: a ticket in no active or future sprint
-  goes into the sprint of `jira.jsonc`; one that is planned in Jira stays
-  in its sprint. Epics are in no sprint
+- The sprint a ticket names in its field `Sprint` is set in Jira when it
+  exists there and is active or future. A ticket without one, or with a
+  placeholder, stays in its planned sprint or goes into the sprint of
+  `sprint` in `jira.jsonc`. The sync never creates a sprint: one that
+  does not exist is reported, not created. Epics are in no sprint
 - A new epic or ticket gets the key Jira gives it in its file name, its
   title line and every link to it
 - A repo without `jira.jsonc` may export tickets instead: the next

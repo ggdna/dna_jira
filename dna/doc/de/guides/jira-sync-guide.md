@@ -49,13 +49,28 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 
 ## @sprints Die Sprints kennen <a id="know-the-sprints"></a>
 
-- Der Sync legt nie einen Sprint an; die Sprints werden in Jira geplant
-- Ein Ticket, das in Jira in einem aktiven oder künftigen Sprint ist,
-  bleibt dort; `pull --write` übernimmt den Namen dieses Sprints ins
-  Ticket
-- Ein Ticket, das in keinem Sprint ist oder nur in abgeschlossenen, kommt
-  bei jedem Push in den Sprint aus `sprint` in `jira.jsonc`, z. B. den
-  Sprint, aus dem das Team plant
+- Der Sync legt nie einen Sprint an; die Sprints werden in Jira angelegt,
+  auf dem Board aus `board` in `jira.jsonc`
+- Ein Ticket nennt seinen Sprint im Feld `Sprint` seiner Statustabelle:
+  was vor dem ersten Komma steht, z. B. `ABC-2026-49/50` aus
+  `ABC-2026-49/50, Primärstory`. Jeder Push setzt das Ticket in diesen
+  Sprint, wenn es ihn auf dem Board gibt und er aktiv oder künftig ist.
+  Der Name passt genau oder ohne Rücksicht auf Groß- und
+  Kleinschreibung, ein führendes `Sprint` zählt nicht
+- Ein abgeschlossener oder nicht vorhandener Sprint wird gemeldet, nie
+  angelegt: Der Push vermerkt ihn, und das Ticket wird behandelt wie
+  eines ohne Sprint
+- Ein Ticket ohne Sprint oder mit einem Platzhalter wie `offen`, `-` oder
+  `n. n.` bleibt in seinem aktiven oder künftigen Sprint in Jira; ist es
+  in keinem Sprint oder nur in abgeschlossenen, kommt es in den Sprint aus
+  `sprint` in `jira.jsonc`, z. B. den Sprint, aus dem das Team plant
+- Ohne `board` wird der Sprint, den ein Ticket nennt, nicht übertragen;
+  der Push vermerkt das
+- Ein in Jira geänderter Sprint ist eine Änderung in Jira: `pull --write`
+  übernimmt seinen Namen ins Ticket, und die Datei geht mit `--resolved`
+  hinaus
+- Der Probelauf von `push` zeigt ein Ticket, dessen Sprint sich ändert,
+  mit `(sprint A → B)`
 - Epics sind in keinem Sprint
 
 ## @setup Ihn einrichten <a id="set-it-up"></a>
@@ -81,6 +96,7 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
   "label": "sample_pm",
   "language": "de",
   "sprint": 42,
+  "board": 313,
   "done": ["done", "Done"],
   "repoUrl": "https://dev.azure.com/org/project/_git/sample_pm",
   "repoBranch": "main",
@@ -123,6 +139,9 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 - `sprint` — die ID des Sprints, in den ein Ticket kommt, solange es in
   keinem aktiven oder künftigen Sprint ist, siehe
   [Die Sprints kennen](#know-the-sprints); `null` für keinen
+- `board` — die ID des Agile-Boards, dessen Sprints die Tickets nennen,
+  siehe [Die Sprints kennen](#know-the-sprints); ohne sie wird der Sprint
+  eines Tickets nicht übertragen
 - `done` — die Statuswerte eines fertigen Epics oder Tickets; eine solche
   Datei ohne Jira-Schlüssel bleibt aus dem Sync heraus
 - `repoUrl`, `repoBranch` — wohin die Links in Jira führen: Azure DevOps
@@ -147,7 +166,9 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
   MCP-Server oder die REST-API: `/rest/api/2/field` listet die Felder,
   darunter `Epic Name` und `Epic Link`,
   `/rest/api/2/issue/createmeta/<project>/issuetypes` die Vorgangstypen
-  und ihre Felder, das Board listet seine Sprints mit ihren IDs
+  und ihre Felder; die ID des Boards steht in seiner URL
+  (`rapidView=313`), `/rest/agile/1.0/board/<board>/sprint` listet seine
+  Sprints mit ihren IDs
 
 ## @issue Wissen, was aus einer Datei in Jira wird <a id="know-what-a-file-becomes-in-jira"></a>
 
@@ -160,13 +181,14 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 | Lead | Bearbeiter, über die Jira-Namen aus `team/people.md` |
 | Status | Jira-Status, entlang des Wegs aus `statuses` |
 | Schätzung | Das Feld `fields.estimate`, wenn gesetzt, z. B. Story Points |
+| Sprint eines Tickets, vor dem ersten Komma | Der Sprint dieses Namens auf dem Board `board`, wenn er aktiv oder künftig ist |
 | Die Datei | Ein Remote Link auf die Datei, und die Fußzeile |
 | Was übertragen wurde | Eine unsichtbare Issue Property `pmRepo` mit dem Pfad und den Hashes beider Seiten |
 
 - Links im Text führen zu den Dateien des Repos
 - Die Statustabelle, die DoR und jeder Abschnitt, der nicht in `sections`
   steht, bleiben im Repo
-- Jira behält, was dort geplant wird: den Sprint eines Tickets, siehe
+- Jira behält den Sprint eines Tickets, das keinen nennt, siehe
   [Die Sprints kennen](#know-the-sprints)
 
 ## @states Die Zustände lesen <a id="read-the-states"></a>
@@ -256,7 +278,7 @@ Nutzer sie in Jira haben will:
 - Text, der in Jira getippt wird, kommt oft als HTML an; `pull` macht
   daraus einen Markdown-Entwurf, der gelesen werden muss, bevor er in die
   Datei geht
-- Der Sync legt keine Sprints an; er ordnet Tickets nur dem Sprint aus
-  `jira.jsonc` zu
+- Der Sync legt keine Sprints an; er ordnet Tickets nur einem aktiven
+  oder künftigen Sprint aus `board` oder dem Sprint aus `jira.jsonc` zu
 - Ein Epic oder Ticket eines älteren Quartals wird nicht abgeglichen:
   Nur das aktuelle Quartal zählt
