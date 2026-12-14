@@ -1,0 +1,14 @@
+{
+  // This package is a DNA layer: dna/ is hand-authored source and is the
+  // last layer of its own instantiation.
+  "version": 1,
+
+  // Published as a DNA layer: helix requires a tag on every section of
+  // dna/ markdown, so the layers above can override each one.
+  "isLayer": true,
+
+  // Parent: dna_plan. This layer replaces the section @tools of its PM
+  // repo guide and of /gg-plan-intro, and its /gg-epic, so it only makes
+  // sense on top of it. A repo that lists dna_jira gets dna_plan too.
+  "layers": ["dna_plan"]
+}
