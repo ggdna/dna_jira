@@ -23,8 +23,11 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 - Ein fertiges Ticket oder Epic, das noch nicht in Jira ist, bleibt
   draußen: Der Sync legt nie einen Vorgang für etwas an, das schon
   erledigt ist
+- Nur was auf dem Hauptbranch des Repos liegt, geht nach Jira, siehe
+  [Den Coding-Agenten den Sync anstoßen lassen](#let-the-coding-agent-trigger-the-sync)
 - Jeder Vorgang trägt das Label des Repos, daran erkennt der Sync, welche
-  Vorgänge zu ihm gehören
+  Vorgänge zu ihm gehören, und die Labels seiner Datei, siehe
+  [Die Labels kennen](#know-the-labels)
 - Der Text, der nach Jira geht, kommt aus einer Sprachfassung, festgelegt
   in `jira.jsonc`; die anderen Fassungen folgen durch Übersetzung
 - Schätzung und Status eines Epics kommen aus seinen Tickets: Die
@@ -38,14 +41,40 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 
 - Nichts wird von selbst abgeglichen: Der Coding-Agent stößt jeden Sync
   mit den Befehlen von `gg jira` an, wenn die Arbeit es verlangt
-- Er überträgt die Dateien, die er gerade angelegt oder geändert hat,
-  mit Namen: `gg jira push <Dateien>`. `--all`, jede neue oder geänderte
-  Datei, nur, wenn der Nutzer es verlangt
-- Er zeigt zuerst den Probelauf und überträgt mit `--write`, sobald der
-  Nutzer zugestimmt hat
-- Ein neues Epic erreicht Jira erst, wenn der Product Owner es freigibt:
-  Der Product Owner schreibt die Epics. Ein Ticket oder eine Änderung von
-  Schätzung oder Status geht, wenn der Nutzer des Agenten zustimmt
+- Nur was auf dem Hauptbranch des PM-Repos liegt, geht nach Jira:
+  `gg jira push` verweigert auf einem anderen Branch und bei Dateien mit
+  nicht committeten Änderungen. Der Hauptbranch ist der Branch, den
+  `repoBranch` in `jira.jsonc` nennt, Standard ist `main`; genau das
+  prüft der Push. Ein Ticket, das auf einem Branch geschrieben wurde,
+  erreicht Jira, sobald der Branch gemergt ist
+- Sobald ein neues oder geändertes Ticket in den Hauptbranch gemergt
+  ist, überträgt der Agent es im selben Zug, mit Namen und ohne erneute
+  Nachfrage: Er zeigt den Probelauf, `gg jira push <Dateien>`, und
+  überträgt mit `--write`
+- Danach committet er die Dateien, die der Push auf ihren
+  Jira-Schlüssel umbenannt hat, auf dem Hauptbranch, so wie das Repo
+  committet; wo der Hauptbranch nur Pull Requests annimmt, sofort über
+  einen Pull Request, siehe
+  [Einem neuen Epic oder Ticket seine Jira-Nummer geben](#give-a-new-epic-or-ticket-its-jira-number)
+- Auch Entwickler gleichen ab, nicht nur das Projektmanagement: Der
+  Agent jedes Entwicklers überträgt die Tickets, die er angelegt oder
+  geändert hat
+- Epics legt nur das Projektmanagement an und ändert sie: Ein neues Epic
+  oder ein geänderter Epic-Text erreicht Jira erst, wenn das
+  Projektmanagement es freigibt. Der Agent eines Entwicklers überträgt
+  ein Epic nur, wenn seine einzigen Änderungen die Schätzung, der
+  Status und die Zeilen seines Abschnitts `Tickets` sind, die es von
+  seinen Tickets nimmt
+- Ein Ticket mit Code, das veröffentlicht und auf fertig gesetzt wurde,
+  siehe den [PM-Repo-Leitfaden](pm-repo-guide.md#finish-a-ticket), geht
+  wie jedes geänderte Ticket hinaus: Der Push schließt den Vorgang in
+  Jira. Sein Epic folgt, sobald alle seine Tickets fertig sind
+- `--all`, jede neue oder geänderte Datei, nur, wenn der Nutzer es
+  verlangt, und übertragen erst, wenn er dem Probelauf zugestimmt hat
+- Fehlt `JIRA_TOKEN` oder lehnt Jira es ab, führt der Agent von sich aus
+  `gg jira token` aus und zeigt dem Entwickler dessen Anleitung. Er
+  fragt nie im Chat nach dem Token und gibt es nie aus, und er macht
+  weiter, sobald das Token gesetzt ist
 
 ## Die Sprints kennen <a id="know-the-sprints"></a>
 
@@ -72,6 +101,29 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 - Der Probelauf von `push` zeigt ein Ticket, dessen Sprint sich ändert,
   mit `(sprint A → B)`
 - Epics sind in keinem Sprint
+
+## Die Labels kennen <a id="know-the-labels"></a>
+
+- Die Zeile `Labels` der Statustabelle wird in beide Richtungen
+  abgeglichen; `statusFields.labels` nennt die Zeile, Standard ist
+  `Labels`
+- Jeder Push setzt die Labels des Vorgangs auf die Labels der Zeile,
+  dazu das Label des Repos. Das Label des Repos, `label` in
+  `jira.jsonc`, kennzeichnet die Vorgänge des Repos und steht nie in der
+  Zeile
+- Ein in Jira gesetztes oder entferntes Label ist eine Änderung in Jira:
+  `pull --write` übernimmt es in die Zeile jeder Sprachfassung und, wenn
+  es neu ist, in `labels.md` jeder Sprache. Gib einem neuen Label dort
+  seine Zeile; die Datei geht mit `--resolved` hinaus
+- Führe vor einem Push mit `--resolved` immer zuerst `pull` aus: Der
+  Push setzt die Labels des Vorgangs auf die Zeile und würde ein Label
+  entfernen, das es nur in Jira gibt
+- Ein Label enthält in Jira keine Leerzeichen: Schreibe es klein und mit
+  Bindestrichen, wie der
+  [PM-Repo-Leitfaden](pm-repo-guide.md#group-tickets-by-labels) sagt
+- `current-sprint` und `next-sprint` sind Labels wie jedes andere: Der
+  Sprint eines Tickets kommt aus seinem Feld `Sprint`, siehe
+  [Die Sprints kennen](#know-the-sprints)
 
 ## Ihn einrichten <a id="set-it-up"></a>
 
@@ -105,7 +157,7 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
     "sprint": "customfield_13800",
     "epicName": "customfield_10401",
     "epicLink": "customfield_10400",
-    "estimate": null,
+    "estimate": "customfield_10106",
   },
   "sections": {
     "status": "Status",
@@ -120,12 +172,14 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
     "sprint": "Sprint",
     "lead": "Lead",
     "estimate": "Schätzung",
+    "labels": "Labels",
   },
   "statuses": {
     "Entwurf": "Eingegangen",
     "in Arbeit": "In Progress",
     "done": ["In Progress", "Done"],
   },
+  "placeholders": ["Bisher keine zugeordnet", "Bisher nichts benannt", "offen", "-"],
   "footer": "Quelle: {link} im Projektmanagement-Repo.",
 }
 ```
@@ -145,21 +199,32 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 - `done` — die Statuswerte eines fertigen Epics oder Tickets; eine solche
   Datei ohne Jira-Schlüssel bleibt aus dem Sync heraus
 - `repoUrl`, `repoBranch` — wohin die Links in Jira führen: Azure DevOps
-  oder GitHub
+  oder GitHub. `repoBranch` ist zugleich der Hauptbranch, den der Push
+  prüft, Standard ist `main`
 - `fields` — die IDs der benutzerdefinierten Felder: die
   Akzeptanzkriterien, der Sprint, der Epic-Name, den Jira für ein neues
   Epic verlangt, der Epic-Link eines Tickets und die Schätzung; `null`
   lässt eines weg. Ohne Feld für die Akzeptanzkriterien gehen sie in die
   Beschreibung
+- `fields.estimate` — das Feld, in das die Schätzung als Zahl geht,
+  z. B. Story Points: Ein Personentag ist ein Punkt
 - `sections` — die Abschnittsnamen in der Sprache von `language`: die
   Statustabelle, die Akzeptanzkriterien, der Abschnitt, der das Epic
   eines Tickets nennt, und die Abschnitte, aus denen die Beschreibung
   eines Epics und eines Tickets besteht, in dieser Reihenfolge
-- `statusFields` — die Feldnamen der Statustabelle
+- `statusFields` — die Feldnamen der Statustabelle; `labels` ist die
+  Zeile der Labels, Standard ist `Labels`, siehe
+  [Die Labels kennen](#know-the-labels)
 - `statuses` — der Jira-Status zu jedem Status eines Epics oder Tickets.
   Wo Jira keinen direkten Übergang anbietet, gib den Weg an, z. B.
   `["In Progress", "Done"]`. Gib jedem Status einen Weg, so wird ein
   Epic, dessen Tickets alle fertig sind, auch in Jira geschlossen
+- `placeholders` — die Texte, die für nichts stehen: Ein Abschnitt oder
+  eine Listengruppe, die nur einen davon enthält, bleibt aus der
+  Beschreibung heraus. Der Standard deckt die üblichen deutschen und
+  englischen schon ab, `Bisher keine zugeordnet`, `None assigned yet`,
+  `offen`, `open`, `-`, `n. n.` und ähnliche; setze den Schlüssel nur
+  für andere Formulierungen
 - `footer` — die letzte Zeile der Beschreibung; `{link}` ist der Link auf
   die Datei
 - Lies die IDs aus Jira, über eine Jira-Verbindung wie den Atlassian
@@ -180,12 +245,20 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 | Das Epic unter `Zahlt ein auf` eines Tickets | Der Epic-Link des Vorgangs |
 | Lead | Bearbeiter, über die Jira-Namen aus `team/people.md` |
 | Status | Jira-Status, entlang des Wegs aus `statuses` |
-| Schätzung | Das Feld `fields.estimate`, wenn gesetzt, z. B. Story Points |
+| Schätzung | Das Feld `fields.estimate`, wenn gesetzt, z. B. Story Points: Ein Personentag ist ein Punkt |
+| Labels | Die Labels des Vorgangs, neben dem Label des Repos; ein in Jira geändertes Label kommt mit `pull --write` zurück |
 | Sprint eines Tickets, vor dem ersten Komma | Der Sprint dieses Namens auf dem Board `board`, wenn er aktiv oder künftig ist |
 | Die Datei | Ein Remote Link auf die Datei, und die Fußzeile |
 | Was übertragen wurde | Eine unsichtbare Issue Property `pmRepo` mit dem Pfad und den Hashes beider Seiten |
 
 - Links im Text führen zu den Dateien des Repos
+- Ein Jira-Schlüssel steht als reiner Text da, z. B. `ABC-123`, nie als
+  Link: Jira verlinkt ihn selbst
+- Ein Abschnitt oder eine Listengruppe, die nichts enthält oder nur
+  einen Platzhalter aus `placeholders`, bleibt aus der Beschreibung
+  heraus
+- Checkboxen bleiben die Zeichen `☐` und `☑`, auch in der Beschreibung,
+  siehe [Die Grenzen kennen](#know-the-limits)
 - Die Statustabelle, die DoR und jeder Abschnitt, der nicht in `sections`
   steht, bleiben im Repo
 - Jira behält den Sprint eines Tickets, das keinen nennt, siehe
@@ -210,40 +283,46 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 
 ## Einen Sync durchführen <a id="run-a-sync"></a>
 
-`/gg-epic` führt diese Schritte aus; der Coding-Agent führt sie aus,
-wann immer er Epics oder Tickets angelegt oder geändert hat und der
-Nutzer sie in Jira haben will:
+`/gg-jira` führt diese Schritte auf dem Hauptbranch des Repos aus; der
+Coding-Agent führt sie aus, wann immer ein neues oder geändertes Epic
+oder Ticket dorthin gemergt wurde und wenn der Nutzer die Änderungen
+aus Jira haben will:
 
-1. Jedes Epic in Takt mit seinen Tickets bringen: Schätzung und Status,
-   in jeder Sprachfassung, siehe den
+1. Jedes Epic in Takt mit seinen Tickets bringen: Schätzung, Status
+   und die Zeilen seines Abschnitts `Tickets`, in jeder Sprachfassung,
+   wie `/gg-epic` es tut, siehe den
    [PM-Repo-Leitfaden](pm-repo-guide.md#keep-each-epic-in-step-with-its-tickets)
-2. Epics für die Tickets anbieten, die keines haben; der Product Owner
-   nimmt jeden Vorschlag an, ändert ihn oder lehnt ihn ab, siehe den
-   [PM-Repo-Leitfaden](pm-repo-guide.md#derive-the-epics-from-the-tickets)
-3. `gg jira status` — sehen, wo jedes Epic und Ticket steht
-4. `gg jira pull` — sehen, was sich in Jira geändert hat: die geänderten
+2. `gg jira status` — sehen, wo jedes Epic und Ticket steht
+3. `gg jira pull` — sehen, was sich in Jira geändert hat: die geänderten
    Felder, und die Beschreibung und die Akzeptanzkriterien als
-   Markdown-Entwürfe. `pull --write` übernimmt Sprint und Lead in jede
-   Sprachfassung
-5. Jede andere Änderung aus Jira in die Datei einarbeiten, in jeder
+   Markdown-Entwürfe. `pull --write` übernimmt Sprint, Lead und Labels
+   in jede Sprachfassung
+4. Jede andere Änderung aus Jira in die Datei einarbeiten, in jeder
    Sprachfassung; für jeden Vorgang, der neu in Jira ist, eine Datei
    schreiben, benannt `<key>-<title>.md` in Kleinbuchstaben, mit dem
    Schlüssel im Feld `Jira`: ein Epic nach `epics`, alles andere nach
    `tickets`
+5. Committen, was die Schritte 1, 3 und 4 geändert haben, so wie das
+   Repo committet: `gg jira push` verweigert Dateien mit nicht
+   committeten Änderungen
 6. `gg jira push <Dateien>` — sehen, was nach Jira ginge: die Dateien der
-   Schritte 1, 2 und 5 und die, die der Agent angelegt oder geändert hat.
-   Die Freigabe einholen, wie
+   Schritte 1, 3 und 4 und die, die der Agent angelegt oder geändert hat.
+   Tickets gehen ohne erneute Nachfrage; ein neues Epic oder ein
+   geänderter Epic-Text wartet auf das Projektmanagement, siehe
    [Den Coding-Agenten den Sync anstoßen lassen](#let-the-coding-agent-trigger-the-sync)
-   sagt
-7. `gg jira push <Dateien> --resolved <Datei> --write` — die
-   freigegebenen Dateien übertragen; `--resolved` nennt jede Datei, deren
-   Jira-Änderungen in Schritt 5 eingearbeitet wurden. Epics gehen vor
-   Tickets, so bekommt ein neues Ticket den Schlüssel seines neuen Epics
-8. Die geänderten Dateien committen wie jede andere Änderung des Repos
+7. `gg jira push <Dateien> --resolved <Datei> --write` — die Dateien
+   übertragen; `--resolved` nennt jede Datei, deren Jira-Änderungen in
+   den Schritten 3 und 4 eingearbeitet wurden, nie eine Datei ohne
+   vorheriges `pull`. Epics gehen vor Tickets, so bekommt ein neues
+   Ticket den Schlüssel seines neuen Epics
+8. Die Dateien, die der Push umbenannt oder geändert hat, auf dem
+   Hauptbranch committen, so wie das Repo committet; wo der Hauptbranch
+   nur Pull Requests annimmt, sofort über einen Pull Request
 
 - Das Token erscheint nie in der Ausgabe, im Repo oder im Commit
 - Ohne Token, oder mit einem, das Jira ablehnt, gibt jeder `gg jira`-Befehl
-  aus, wie man es einrichtet
+  aus, wie man es einrichtet; der Agent zeigt dem Entwickler diese
+  Anleitung von sich aus und macht weiter, sobald das Token gesetzt ist
 - Eine Datei, die sich in Jira geändert hat, wird ohne `--resolved` nicht
   übertragen, so geht keine Änderung aus Jira verloren
 
@@ -258,6 +337,10 @@ Nutzer sie in Jira haben will:
   zeigt
 - Epics und Tickets werden getrennt gezählt: Der Jira-Schlüssel ersetzt
   nur die Nummer der Datei, die übertragen wird
+- Nach `push --write` sind die umbenannten Dateien nicht committet:
+  Committe sie auf dem Hauptbranch, so wie das Repo committet; wo der
+  Hauptbranch nur Pull Requests annimmt, sofort über einen Pull
+  Request. Nicht committet lassen sie sich nicht erneut übertragen
 
 ## Einen Konflikt auflösen <a id="resolve-a-conflict"></a>
 
@@ -265,7 +348,7 @@ Nutzer sie in Jira haben will:
   beide geändert haben. Der Sync entscheidet nichts: Er zeigt beides
 - Lies die Änderungen von `pull`, vergleiche sie mit der Datei und frage
   den Nutzer Punkt für Punkt, welche Seite gewinnt; bei einem Epic
-  entscheidet der Product Owner
+  entscheidet das Projektmanagement
 - Schreibe das Ergebnis in jede Sprachfassung und übertrage die Datei
   dann mit `--resolved`; Jira hält danach die zusammengeführte Fassung
 - Ein in Jira von Hand geänderter Status ist auch ein Konflikt: Der
@@ -282,3 +365,8 @@ Nutzer sie in Jira haben will:
   oder künftigen Sprint aus `board` oder dem Sprint aus `jira.jsonc` zu
 - Ein Epic oder Ticket eines älteren Quartals wird nicht abgeglichen:
   Nur das aktuelle Quartal zählt
+- Checkboxen kommen in Jira als die Zeichen `☐` und `☑` an, nicht als
+  Checkliste zum Abhaken: Jira Data Center hat ohne Plugin keine
+  eigenen Checklisten
+- Ein anderer Branch als der Hauptbranch wird nicht abgeglichen, ebenso
+  wenig eine Datei mit nicht committeten Änderungen

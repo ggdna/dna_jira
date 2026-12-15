@@ -15,7 +15,8 @@ if any.
   and draws the time plan as a Gantt chart, optionally against a target
   date
 - `/gg-epic` — takes the estimate and status of each epic from
-  its tickets and proposes epics for tickets that have none
+  its tickets and proposes epics for tickets that have none, for the
+  project management to decide
 - `/gg-plan-report` — collects what each person needs to hear into their
   quarterly report, as points to tick off
 
@@ -36,7 +37,11 @@ next step:
   `/gg-plan-requirements`
 - Requirements, no schedule, and the user wants a time plan or names a
   target date → `/gg-plan-schedule`
-- Requirements accepted → plan the tickets
+- Requirements accepted → plan the tickets; each new ticket gets a
+  proposal for its labels and its estimate
+- The work of a ticket was published → finish the ticket as the
+  [PM repo guide](../../../doc/en/guides/pm-repo-guide.md#finish-a-ticket)
+  says
 - Tickets that changed their status or estimate, or tickets no epic
   links → `/gg-epic`
 - Changes since the newest report point, or no report for the current
@@ -44,16 +49,17 @@ next step:
 
 ## Bring the plan to Jira
 
-- `/gg-epic` — in a repo with `jira.jsonc` it also syncs the epics and
-  tickets with Jira in both directions, with `gg jira`; the coding agent
-  triggers it for the files it names
+- `/gg-jira` — syncs the epics and tickets with Jira in both directions,
+  with `gg jira`, in a repo with `jira.jsonc`; the coding agent runs it
+  by itself as soon as a new or changed ticket is on the main branch
 - `/gg-jira-export` — exports the next tickets of one person, one
   sprint's worth, as a CSV file for Jira, in a repo without `jira.jsonc`
 
 Name one of them as the next step when:
 
-- The repo has `jira.jsonc` and epics or tickets that are new or changed,
-  or the user wants the changes from Jira → `/gg-epic`
+- The repo has `jira.jsonc` and epics or tickets on the main branch that
+  are new or changed, or the user wants the changes from Jira →
+  `/gg-jira`
 - Planned tickets without a Jira key, the team works in Jira, and the
   repo has no `jira.jsonc` → `/gg-jira-export`
 
