@@ -100,10 +100,9 @@ packages:
   dna_plan:
     dependency: "direct main"
     description:
-      name: dna_plan
-      sha256: "0d967db7ee243e9ad33e6ab391dc5cbef477efefbb019d7a608c565d8da06be0"
-      url: "https://pub.dev"
-    source: hosted
+      path: "../dna_plan"
+      relative: true
+    source: path
     version: "6.0.0"
   ffi:
     dependency: transitive
