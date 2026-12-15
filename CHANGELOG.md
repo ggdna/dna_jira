@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.0 - 2026-12-15
+
+### Added
+
+- Sync the row `Labels` with Jira in both directions: `statusFields.labels`
+in `jira.jsonc`, the section `@labels` of the Jira sync guide; a label
+that is new in Jira also lands in `labels.md`
+- `placeholders` in `jira.jsonc`: sections and list groups that hold
+nothing or only a placeholder are left out of the description
+- Close the issue in Jira when a ticket with code was published and set
+to done; its epic follows once all its tickets are done
+
+### Changed
+
+- Rename the sync skill to `/gg-jira`; `/gg-epic` of dna_plan is no
+longer replaced, `/gg-jira` calls on its rules to bring the epics in step
+- Push a new or changed ticket right after it is merged into the main
+branch, without asking again; only the main branch syncs, and the files
+renamed to their Jira key are committed there
+- Developers sync their tickets too; a new epic or a changed epic text
+needs the project management, a developer's agent pushes an epic only
+for its estimate, its status and the rows of its section `Tickets`
+- Show the guide of `gg jira token` to the developer when `JIRA_TOKEN` is
+missing or rejected, and go on once it is set
+- Write Jira keys as plain text in what goes to Jira; say that checkboxes
+stay `☐` and `☑` because Jira Data Center has no native checklists
+- Say that the estimate goes to `fields.estimate`, one person day being
+one point
+
 ## 0.2.1 - 2026-12-14
 
 ### Changed

@@ -1,13 +1,13 @@
 name: dna_jira
 description: "DNA layer: syncs the user stories of a project management repo with Jira and exports its tickets as a CSV file for the Jira import"
-version: 0.2.1
+version: 0.3.0
 repository: https://github.com/ggdna/dna_jira.git
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
 
 dependencies:
-  dna_plan: ^6.0.0
+  dna_plan: ^6.1.0
 
 dev_dependencies:
   helix: ^1.18.0

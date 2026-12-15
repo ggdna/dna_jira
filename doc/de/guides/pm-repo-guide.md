@@ -64,6 +64,7 @@ root
 | | | | |-2026-09-10-cdm-1317-infrastructure-discovery-server.md
 | | | |-topics
 | | | |-ux
+| | | |-labels.md
 | | |-2026-Q4
 | | | |-...
 | |-de
@@ -121,6 +122,9 @@ root
 - `topics` — eine Datei pro Produktthema: der Problemraum, siehe unten
 - `ux` — die akzeptierten Aussagen über Oberfläche und Abläufe des
   Produkts, siehe unten
+- `labels.md` — die Labels, nach denen die Tickets gruppiert werden, ein
+  Abschnitt pro Label, siehe
+  [Tickets über Labels gruppieren](#group-tickets-by-labels)
 - Planungsdateien, die das ganze Quartal betreffen, etwa `plan.md`,
   `next-steps.md` oder `milestones.md`, liegen oben im Quartalsordner und
   werden ins nächste Quartal kopiert, solange sie gelten
@@ -402,11 +406,30 @@ root
   geändert hat, hängt es an und beginnt die Datei eines neuen Quartals mit
   den übernommenen offenen Punkten
 
+## Wissen, wer Epics und Tickets schreibt <a id="know-who-writes-epics-and-tickets"></a>
+
+- Die Entwickler legen die Tickets an und ändern sie
+- Das Projektmanagement legt die Epics an und ändert ihren Text: der
+  Product Owner oder die Projektleitung, siehe `team/roles.md`. Sonst
+  niemand
+- Ein Entwickler darf ein Epic in Takt mit seinen Tickets bringen, also
+  Schätzung, Status und die Zeilen seines Abschnitts `Tickets`, und
+  sonst nichts, siehe
+  [Jedes Epic im Takt seiner Tickets halten](#keep-each-epic-in-step-with-its-tickets)
+- Ein Entwickler, der Tickets gruppieren will, gibt ihnen ein Label,
+  statt ein Epic anzulegen, siehe
+  [Tickets über Labels gruppieren](#group-tickets-by-labels)
+- Das ist eine Regel, an die sich das Team hält; kein Werkzeug erzwingt
+  sie. Die KI hält sie für die Person ein, für die sie arbeitet:
+  `team/roles.md` sagt, wer das Projektmanagement ist; frage nach, wenn
+  der Nutzer dort nicht genannt ist
+
 ## Die Epics aus den Tickets ableiten <a id="derive-the-epics-from-the-tickets"></a>
 
-Die Epics schreibt der Product Owner; die KI schlägt sie aus den
-Tickets vor. `/gg-epic` bietet das an, sobald Tickets noch kein Epic
-haben:
+Die Epics schreibt das Projektmanagement; die KI schlägt sie aus den
+Tickets vor, siehe
+[Wissen, wer Epics und Tickets schreibt](#know-who-writes-epics-and-tickets).
+`/gg-epic` bietet das an, sobald Tickets noch kein Epic haben:
 
 - Die offenen Tickets des aktuellen Quartals finden, die kein Epic in
   seinem Abschnitt `Tickets` verlinkt und die unter `Zahlt ein auf` kein
@@ -425,18 +448,26 @@ haben:
   schafft, siehe `team/people.md`, seine Teilung in Epics vorschlagen,
   die jedes für sich noch einen Mehrwert bringen; nachfragen, wenn sich
   keine solche Teilung findet
-- Die Vorschläge dem Product Owner einzeln zeigen; er nimmt jeden an,
-  ändert ihn oder lehnt ihn ab. Nur Angenommenes schreiben
+- Die Vorschläge dem Projektmanagement einzeln zeigen; es nimmt jeden
+  an, ändert ihn oder lehnt ihn ab. Nur Angenommenes schreiben
+- Für einen Entwickler kein Epic schreiben: die Vorschläge als Liste
+  zeigen, die er dem Projektmanagement vorlegt, und bis dahin für jede
+  Gruppe ein Label vorschlagen, siehe
+  [Tickets über Labels gruppieren](#group-tickets-by-labels)
 - Ein angenommenes Epic in jeder Sprache mit einer vorläufigen Nummer
   schreiben, der nächsten freien in `epics`, in `000-index.md`
   eintragen und unter `Zahlt ein auf` jedes seiner Tickets nennen
+- Eine Überschrift des Epics weglassen, unter der nichts steht, statt
+  einen Platzhalter wie `Bisher keine zugeordnet` zu schreiben; sie
+  ergänzen, sobald sie Inhalt hat
 
 ## Jedes Epic im Takt seiner Tickets halten <a id="keep-each-epic-in-step-with-its-tickets"></a>
 
 Ein Epic wird nicht geschätzt und nicht von Hand weitergezogen: Seine
-Schätzung und sein Status folgen den Tickets, die es in seinem Abschnitt
-`Tickets` verlinkt. `/gg-epic` bringt bei jedem Lauf jedes Epic des
-aktuellen Quartals in Takt:
+Schätzung und sein Status folgen seinen Tickets, denen, die es in seinem
+Abschnitt `Tickets` verlinkt, und denen, die es unter `Zahlt ein auf`
+nennen. `/gg-epic` bringt bei jedem Lauf jedes Epic des aktuellen
+Quartals in Takt:
 
 - **Schätzung** — die Summe der Schätzungen seiner Tickets, in
   Personentagen. Ein Ticket nennt seine Schätzung im Feld `Schätzung`
@@ -460,6 +491,71 @@ aktuellen Quartals in Takt:
 - Das Ergebnis in jede Sprachfassung schreiben, Zahlen und Wörter in der
   Sprache der Fassung
 - Zeigen, was sich geändert hat, Epic für Epic
+- Auch die Zeilen des Abschnitts `Tickets` folgen den Tickets: die
+  Zeile eines Tickets ergänzen, das das Epic unter `Zahlt ein auf`
+  nennt, und eine Zeile anpassen, wenn ihr Ticket Titel oder Lead
+  ändert
+- Jeder darf das ausführen, auch Entwickler: Schätzung, Status und die
+  Zeilen von `Tickets` sind die einzigen Teile eines Epics, die ein
+  Entwickler ändert
+
+## Tickets über Labels gruppieren <a id="group-tickets-by-labels"></a>
+
+- Ein Label gruppiert Tickets quer zu den Epics, z. B. alle Bugs oder
+  alles aus dem laufenden Sprint. Entwickler gruppieren ihre Tickets
+  über Labels, ohne ein Epic anzulegen
+- `pm/<lang>/<quarter>/labels.md` ist der Katalog der Labels: ein
+  Abschnitt pro Label mit einer Zeile, die sagt, wann es verwendet wird.
+  Jedes PM-Repo beginnt mit diesen Labels; ergänze die, die das Projekt
+  braucht:
+
+```markdown
+# Labels
+
+## bug
+
+Das Ticket behebt etwas, das kaputt ist.
+
+## kritisch
+
+Das Ticket kann nicht warten: Es blockiert Nutzer oder andere Arbeit.
+
+## nice-to-have
+
+Das Ticket ist gewünscht, aber das Produkt funktioniert auch ohne.
+
+## devops
+
+Das Ticket ändert Build, Pipeline, Deployment oder Infrastruktur.
+
+## next-sprint
+
+Das Ticket ist für den Sprint nach dem laufenden eingeplant.
+
+## current-sprint
+
+Am Ticket wird im laufenden Sprint gearbeitet.
+```
+
+- Schreibe ein Label klein, seine Wörter mit Bindestrichen verbunden,
+  ohne Leerzeichen, z. B. `nice-to-have`. Der Name ist in jeder Sprache
+  gleich; nur seine Zeile wird übersetzt
+- Ein Ticket nennt seine Labels in der Zeile `Labels` seiner
+  Statustabelle, durch Kommas getrennt, z. B. `bug, kritisch`; ein Epic
+  ebenso. Ohne Label bleibt der Wert leer
+- Verwende nur Labels aus dem Katalog: Ein neues Label kommt zuerst in
+  `labels.md`
+- `current-sprint` und `next-sprint` werden von Hand gesetzt und
+  entfernt: Nichts verschiebt sie, wenn ein Sprint beginnt oder endet
+- Schlage immer, wenn ein Ticket angelegt wird, seine Labels vor: ein
+  oder mehrere Labels aus dem Katalog, die zum Ticket passen
+- Passt keines, schlage ein neues Label vor, mit einem Namensvorschlag.
+  Enthält der Katalog ein Label, das diesem Namen ähnelt, schlage
+  dieses vor statt eines neuen
+- Der Nutzer bestätigt den Vorschlag, ändert ihn oder lehnt ihn ab.
+  Schreibe die bestätigten Labels in die Zeile `Labels` jeder
+  Sprachfassung und ein neues Label mit seiner Zeile in `labels.md`
+  jeder Sprache
 
 ## Die Epics und Tickets mit Jira abgleichen <a id="sync-the-epics-and-tickets-with-jira"></a>
 
@@ -469,16 +565,36 @@ aktuellen Quartals in Takt:
 - `jira.jsonc` im Wurzelordner des Repos hält die Einstellungen des
   Syncs; nur ein Repo, das sie hat, gleicht ab
 - Der [Leitfaden Jira-Sync](jira-sync-guide.md) sagt, wie. Nichts wird von
-  selbst abgeglichen: Der Coding-Agent stößt jeden Sync mit `gg jira` an,
-  für die Dateien, die er gerade angelegt oder geändert hat, und überträgt
-  sie, sobald der Nutzer zugestimmt hat; `/gg-epic` führt die ganze Runde
-  aus
-- Ein neues Epic erreicht Jira erst, wenn der Product Owner es freigibt
-- Ein Epic oder Ticket, das in Jira ist und bei dem sich nur Schätzung
-  oder Status geändert haben, geht ohne Nachfrage nach Jira: `gg jira
-  push` zieht den Vorgang entlang der Status von `jira.jsonc` weiter, so
-  wird ein Epic, dessen Tickets alle fertig sind, auch in Jira
-  geschlossen. Jeder Status braucht dort einen Weg in `statuses`
+  selbst abgeglichen: Der Coding-Agent stößt jeden Sync mit `gg jira` an;
+  `/gg-jira` führt die ganze Runde aus
+- Nur was auf dem Hauptbranch liegt, geht nach Jira. Sobald ein neues
+  oder geändertes Ticket dorthin gemergt ist, überträgt der Agent es im
+  selben Zug, ohne erneute Nachfrage: Er zeigt den Probelauf und
+  überträgt, dann committet er die Dateien, die auf ihren
+  Jira-Schlüssel umbenannt wurden, auf dem Hauptbranch, so wie das Repo
+  committet; wo der Hauptbranch nur Pull Requests annimmt, sofort über
+  einen Pull Request
+- Auch Entwickler gleichen ihre Tickets ab. Ein neues Epic oder ein
+  geänderter Epic-Text erreicht Jira erst, wenn das Projektmanagement es
+  freigibt; der Agent eines Entwicklers überträgt ein Epic nur, wenn
+  seine einzigen Änderungen die Schätzung, der Status und die Zeilen
+  seines Abschnitts `Tickets` sind
+- `gg jira push` zieht den Vorgang entlang der Status von `jira.jsonc`
+  weiter: Ein Ticket mit Code, das veröffentlicht und auf fertig gesetzt
+  wurde, schließt sein Push in Jira, ebenso ein Epic, dessen Tickets
+  alle fertig sind. Jeder Status braucht dort einen Weg in `statuses`
+- Die Zeile `Labels` wird in beide Richtungen abgeglichen: Der Push
+  setzt die Labels des Vorgangs, ein in Jira gesetztes oder entferntes
+  Label kommt in die Zeile zurück und, wenn es neu ist, in `labels.md`.
+  Das Label des Repos steht nie in der Zeile
+- Die Schätzung geht in das Feld `fields.estimate` aus `jira.jsonc`,
+  z. B. Story Points: Ein Personentag ist ein Punkt
+- Jira-Schlüssel gehen als reiner Text nach Jira, und Abschnitte, die
+  nichts oder nur einen Platzhalter enthalten, bleiben aus der
+  Beschreibung heraus
+- Fehlt `JIRA_TOKEN` oder wird es abgelehnt, zeigt der Agent von sich
+  aus die Anleitung von `gg jira token`; er fragt nie im Chat nach dem
+  Token
 - Der Sprint, den ein Ticket in seinem Feld `Sprint` nennt, wird in Jira
   gesetzt, wenn es ihn dort gibt und er aktiv oder künftig ist. Ein
   Ticket ohne Sprint oder mit einem Platzhalter bleibt in seinem
@@ -523,8 +639,10 @@ aktuellen Quartals in Takt:
 
 ## Ein Ticket planen <a id="plan-a-ticket"></a>
 
-Die Tickets legen die Entwickler an, die Epics der Product Owner. Ein
-Ticket sagt, wie ein Ziel erreicht wird, auch ein technisches. Es muss
+Die Tickets legen die Entwickler an und ändern sie, die Epics das
+Projektmanagement, siehe
+[Wissen, wer Epics und Tickets schreibt](#know-who-writes-epics-and-tickets).
+Ein Ticket sagt, wie ein Ziel erreicht wird, auch ein technisches. Es muss
 kein lieferbares Inkrement bauen, und sein Entwickler darf es selbst
 abnehmen.
 
@@ -551,10 +669,18 @@ Sammle die offenen Fragen; kläre sie mit dem Nutzer vor der Umsetzung.
 Verlinke die Ziele, Anforderungen, Meilensteine, Entscheidungen und
 Themen, auf denen der Plan beruht.
 
+Schlage eine Schätzung in Personentagen vor und lass den Nutzer sie
+bestätigen oder ändern. Niemand muss schätzen: Die Schätzung darf
+`offen` bleiben.
+
+Schlage die Labels des Tickets vor und lass den Nutzer sie bestätigen,
+siehe [Tickets über Labels gruppieren](#group-tickets-by-labels).
+
 Zeige nach dem Anlegen des Tickets die aktuellen Epics und lass den
 Nutzer das wählen, auf das das Ticket einzahlt, oder `Kein Epic`.
 Schreibe die Wahl unter `Zahlt ein auf` und trage das Ticket in den
-Abschnitt `Tickets` des gewählten Epics ein.
+Abschnitt `Tickets` des gewählten Epics ein. Diese Zeile bringt das Epic
+in Takt mit seinen Tickets; ändere sonst nichts am Epic.
 
 Lass den Nutzer den Plan prüfen und überarbeite ihn, bis er ihn bestätigt.
 
@@ -581,12 +707,12 @@ Lass den Nutzer den Plan prüfen und überarbeite ihn, bis er ihn bestätigt.
 | Lead: | <Lead> |
 | Support: | <wer an einem Schritt arbeitet oder Sparring gibt, nicht der Lead> |
 | Abnahme: | <wer das Ticket abnimmt> |
-| Schätzung: | offen |
+| Schätzung: | <Personentage, oder offen> |
+| Labels: | <Label>, <Label> |
 | Source: | <wer es angestoßen hat, Datum> |
 
 ## DoR
 
-- ⬜ Eine Schätzung in Personentagen steht im Feld `Schätzung`
 - ⬜ Das Ticket wurde mit Kollegen besprochen
 - ⬜ Alle wichtigen Bestandteile sind vorhanden: Aufgabe, Lead,
   Akzeptanzkriterien, Arbeitsschritte, Zahlt ein auf
@@ -622,16 +748,25 @@ Lass den Nutzer den Plan prüfen und überarbeite ihn, bis er ihn bestätigt.
 - <Frage>
 ```
 
+- Die Vorlage zeigt jeden möglichen Abschnitt. Lass eine Überschrift
+  weg, unter der nichts steht, auch eine Gruppe unter `Zahlt ein auf`,
+  statt einen Platzhalter wie `Bisher keine zugeordnet` oder `-` zu
+  schreiben; ergänze sie, sobald sie Inhalt hat
 - **Status** — nicht begonnen, in Arbeit, im Review oder fertig, z. B.
   `Todo`, `In Arbeit`, `QS`, `Done`; die Werte, die das Repo wählt,
-  bleiben in jeder Sprache gleich. Die Entwickler setzen ihn, nie die KI; Status und Schätzung des
+  bleiben in jeder Sprache gleich. Die Entwickler setzen ihn; die KI
+  setzt ihn nur, um ein Ticket abzuschließen, siehe
+  [Ein Ticket abschließen](#finish-a-ticket). Status und Schätzung des
   Epics folgen ihm, siehe
   [Jedes Epic im Takt seiner Tickets halten](#keep-each-epic-in-step-with-its-tickets)
-- **Schätzung** — in Personentagen, `offen`, bis geschätzt ist. Frage sie
-  im Review des Tickets ab, sobald es komplett spezifiziert ist, nie beim
-  Anlegen
+- **Schätzung** — in Personentagen, `offen`, solange es keine gibt.
+  Niemand muss schätzen: Beim Anlegen des Tickets schlägt die KI eine
+  Schätzung vor, und der Nutzer bestätigt sie, ändert sie oder lässt sie
+  `offen`
+- **Labels** — die Labels des Tickets, durch Kommas getrennt, siehe
+  [Tickets über Labels gruppieren](#group-tickets-by-labels)
 - **DoR** — die Definition of Ready zeigt nur offene Punkte: Entferne
-  einen Punkt, sobald er erfüllt ist. Nenne unter dem dritten Punkt jeden
+  einen Punkt, sobald er erfüllt ist. Nenne unter dem zweiten Punkt jeden
   fehlenden Bestandteil als eigenen Punkt, z. B.
   `- ⬜ Akzeptanzkriterien fehlen`. Ohne offene Punkte entfällt der
   Abschnitt: Ein Ticket ohne `DoR` ist bereit zur Umsetzung. Schreibe
@@ -667,6 +802,28 @@ Lass den Nutzer den Plan prüfen und überarbeite ihn, bis er ihn bestätigt.
 - Behalte die Datei: Der Plan dokumentiert, warum die Dinge so sind, wie
   sie sind
 
+## Ein Ticket abschließen <a id="finish-a-ticket"></a>
+
+- Ein Ticket mit Code ist abgeschlossen, wenn seine Arbeit mit
+  `gg do publish` veröffentlicht ist, nicht früher
+- Frage nach dem Publish den Nutzer, welche Ticket-Datei die
+  veröffentlichte Arbeit umsetzt, und schlage die beste Entsprechung
+  vor: nach dem, was veröffentlicht wurde, seinen Repos und den Tickets
+  in Arbeit oder im Review. Setzt sie keine um, ändere nichts
+- Setze den Status dieser Datei auf den Fertig-Wert des Repos, z. B.
+  `Done`, in jeder Sprachfassung
+- Bringe danach ihr Epic in Takt, siehe
+  [Jedes Epic im Takt seiner Tickets halten](#keep-each-epic-in-step-with-its-tickets):
+  Ein Epic ist abgeschlossen, wenn alle seine Tickets es sind
+- Ein Ticket ohne Code wird von Hand abgeschlossen: Sein Entwickler
+  setzt den Status auf fertig
+- Tue für jedes abgeschlossene Ticket, was
+  [Den Plan lebendig halten](#keep-the-plan-alive) zu seinen
+  Anforderungen und zum Zeitplan sagt
+- Committe die Änderung so, wie das Repo committet. Nennt dieser
+  Leitfaden ein Werkzeug außerhalb des Repos, das dem Plan folgt,
+  aktualisiere es, wie jener Abschnitt sagt
+
 ## Die Zeit planen <a id="plan-the-time"></a>
 
 - Ein Zeitplan ist optional; erstelle einen, wenn der Nutzer ihn will
@@ -692,6 +849,7 @@ Kopiere, was aus dem Vorquartal noch gilt:
 | `goals`              | die Ziele mit `proposed` und `active`                |
 | `requirements`       | pro Bereich die Anforderungen nicht `done`/`dropped` |
 | `team`               | alles                                                |
+| `labels.md`          | alles                                                |
 | `architecture`       | alles                                                |
 | `ux`                 | alles                                                |
 | `decisions`          | `000-index.md` ohne die abgelösten Entscheidungen    |

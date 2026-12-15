@@ -22,8 +22,11 @@ stakeholders read the plan and where the sprints are planned.
   under `Contributes to`. An epic has several tickets
 - A finished ticket or epic that is not in Jira yet stays out: the sync
   never creates an issue for something that is done already
+- Only what is on the main branch of the repo goes to Jira, see
+  [Let the coding agent trigger the sync](#let-the-coding-agent-trigger-the-sync)
 - Each issue carries the label of the repo, which tells the sync which
-  issues belong to it
+  issues belong to it, and the labels of its file, see
+  [Know the labels](#know-the-labels)
 - The text that goes to Jira comes from one language copy, set in
   `jira.jsonc`; the other copies follow by translation
 - The estimate and the status of an epic come from its tickets: the
@@ -37,14 +40,36 @@ stakeholders read the plan and where the sprints are planned.
 
 - Nothing syncs by itself: the coding agent triggers every sync with the
   commands of `gg jira`, when the work calls for it
-- It sends the files it just created or changed, by name:
-  `gg jira push <files>`. `--all`, every file that is new or changed,
-  only when the user asks for it
-- It shows the dry run first and sends with `--write` once the user
-  agreed
-- A new epic reaches Jira only when the Product Owner approves it: the
-  Product Owner writes the epics. A ticket or a change of estimate or
-  status goes when the user of the agent agrees
+- Only what is on the main branch of the PM repo goes to Jira:
+  `gg jira push` refuses on another branch and for files with
+  uncommitted changes. The main branch is the branch `repoBranch` of
+  `jira.jsonc` names, by default `main`; the push checks exactly that.
+  A ticket written on a branch reaches Jira once the branch is merged
+- As soon as a new or changed ticket is merged into the main branch, the
+  agent pushes it in the same go, by name and without being asked again:
+  it shows the dry run, `gg jira push <files>`, and sends it with
+  `--write`
+- Then it commits the files the push renamed to their Jira key on the
+  main branch, the way the repo commits; where the main branch only
+  takes pull requests, through a pull request right away, see
+  [Give a new epic or ticket its Jira number](#give-a-new-epic-or-ticket-its-jira-number)
+- Developers sync too, not only the project management: the agent of
+  every developer pushes the tickets it created or changed
+- Epics are created and changed by the project management only: a new
+  epic or a changed epic text reaches Jira only when the project
+  management approves it. The agent of a developer pushes an epic only
+  when its sole changes are the estimate, the status and the rows of
+  its section `Tickets`, which it takes from its tickets
+- A ticket with code that was published and set to done, see the
+  [PM repo guide](pm-repo-guide.md#finish-a-ticket), is pushed like
+  every changed ticket: the push closes the issue in Jira. Its epic
+  follows once all its tickets are done
+- `--all`, every file that is new or changed, only when the user asks
+  for it, and sent only once the user agreed to its dry run
+- When `JIRA_TOKEN` is missing or Jira rejects it, the agent runs
+  `gg jira token` by itself and shows its guide to the developer. It
+  never asks for the token in the chat and never prints it, and goes on
+  once the token is set
 
 ## @sprints Know the sprints
 
@@ -68,6 +93,26 @@ stakeholders read the plan and where the sprints are planned.
 - The dry run of `push` shows a ticket whose sprint changes as
   `(sprint A → B)`
 - Epics are in no sprint
+
+## @labels Know the labels
+
+- The row `Labels` of the status table is synced in both directions;
+  `statusFields.labels` names the row, by default `Labels`
+- Each push sets the labels of the issue to the labels of the row, plus
+  the label of the repo. The label of the repo, `label` in `jira.jsonc`,
+  marks the issues of the repo and never appears in the row
+- A label set or removed in Jira is a change in Jira: `pull --write`
+  takes it into the row of every language copy and, when it is new,
+  into `labels.md` of every language. Give a new label its line there;
+  the file is pushed with `--resolved`
+- Always pull before a push with `--resolved`: the push sets the labels
+  of the issue to the row and would remove a label that exists only in
+  Jira
+- A label holds no spaces in Jira: write it in lower case with hyphens,
+  as the [PM repo guide](pm-repo-guide.md#group-tickets-by-labels) says
+- `current-sprint` and `next-sprint` are labels like every other one:
+  the sprint of a ticket comes from its field `Sprint`, see
+  [Know the sprints](#know-the-sprints)
 
 ## @setup Set it up
 
@@ -101,7 +146,7 @@ stakeholders read the plan and where the sprints are planned.
     "sprint": "customfield_13800",
     "epicName": "customfield_10401",
     "epicLink": "customfield_10400",
-    "estimate": null,
+    "estimate": "customfield_10106",
   },
   "sections": {
     "status": "Status",
@@ -116,12 +161,14 @@ stakeholders read the plan and where the sprints are planned.
     "sprint": "Sprint",
     "lead": "Lead",
     "estimate": "Schätzung",
+    "labels": "Labels",
   },
   "statuses": {
     "Entwurf": "Eingegangen",
     "in Arbeit": "In Progress",
     "done": ["In Progress", "Done"],
   },
+  "placeholders": ["Bisher keine zugeordnet", "Bisher nichts benannt", "offen", "-"],
   "footer": "Quelle: {link} im Projektmanagement-Repo.",
 }
 ```
@@ -140,20 +187,31 @@ stakeholders read the plan and where the sprints are planned.
 - `done` — the status values of a finished epic or ticket; such a file
   without Jira key stays out of the sync
 - `repoUrl`, `repoBranch` — where the links in Jira lead: Azure DevOps or
-  GitHub
+  GitHub. `repoBranch` is also the main branch the push checks, by
+  default `main`
 - `fields` — the IDs of the custom fields: the acceptance criteria, the
   sprint, the epic name Jira wants for a new epic, the epic link of a
   ticket and the estimate; `null` leaves one out. Without a field for
   the acceptance criteria they go into the description
+- `fields.estimate` — the field the estimate goes to as a number, e.g.
+  Story Points: one person day is one point
 - `sections` — the section names in the language of `language`: the
   status table, the acceptance criteria, the section that names the epic
   of a ticket, and the sections that make up the description of an epic
   and of a ticket, in this order
-- `statusFields` — the field names of the status table
+- `statusFields` — the field names of the status table; `labels` is
+  the row of the labels, by default `Labels`, see
+  [Know the labels](#know-the-labels)
 - `statuses` — the Jira status for each status of an epic or a ticket.
   Where Jira offers no direct transition, give the path, e.g.
   `["In Progress", "Done"]`. Give every status a path, so an epic whose
   tickets are all done is closed in Jira too
+- `placeholders` — the texts that stand for nothing: a section or a
+  list group that holds only one of them is left out of the
+  description. The default covers the usual German and English ones
+  already, `Bisher keine zugeordnet`, `None assigned yet`, `offen`,
+  `open`, `-`, `n. n.` and the like; set the key only for other
+  wordings
 - `footer` — the last line of the description; `{link}` is the link to
   the file
 - Read the IDs from Jira, through a Jira connection such as the Atlassian
@@ -174,12 +232,19 @@ stakeholders read the plan and where the sprints are planned.
 | The epic under `Contributes to` of a ticket | The epic link of the issue |
 | Lead | Assignee, by the Jira names of `team/people.md` |
 | Status | Jira status, along the path of `statuses` |
-| Estimate | The field `fields.estimate`, if set, e.g. Story Points |
+| Estimate | The field `fields.estimate`, if set, e.g. Story Points: one person day is one point |
+| Labels | The labels of the issue, next to the label of the repo; a label changed in Jira comes back with `pull --write` |
 | Sprint of a ticket, before the first comma | The sprint of the board `board` with that name, if active or future |
 | The file | A remote link to the file, and the footer |
 | What was synced | An invisible issue property `pmRepo` with the path and hashes of both sides |
 
 - Links in the text lead to the files of the repo
+- A Jira key is written as plain text, e.g. `ABC-123`, never as a link:
+  Jira links it itself
+- A section or a list group that holds nothing, or only a placeholder
+  of `placeholders`, is left out of the description
+- Checkboxes stay the characters `☐` and `☑`, in the description too,
+  see [Know the limits](#know-the-limits)
 - The status table, the DoR and every section not named in `sections`
   stay in the repo
 - Jira keeps the sprint of a ticket that names none, see
@@ -204,37 +269,42 @@ stakeholders read the plan and where the sprints are planned.
 
 ## @run Run a sync
 
-`/gg-epic` runs these steps; the coding agent runs them whenever it
-created or changed epics or tickets and the user wants them in Jira:
+`/gg-jira` runs these steps on the main branch of the repo; the coding
+agent runs them whenever a new or changed epic or ticket was merged
+into it, and when the user wants the changes from Jira:
 
-1. Bring every epic in step with its tickets: its estimate and its
-   status, in every language copy, see the
+1. Bring every epic in step with its tickets: its estimate, its status
+   and the rows of its section `Tickets`, in every language copy, as
+   `/gg-epic` does, see the
    [PM repo guide](pm-repo-guide.md#keep-each-epic-in-step-with-its-tickets)
-2. Offer epics for the tickets that have none; the Product Owner
-   accepts, changes or rejects each proposal, see the
-   [PM repo guide](pm-repo-guide.md#derive-the-epics-from-the-tickets)
-3. `gg jira status` — see where each epic and ticket stands
-4. `gg jira pull` — see what changed in Jira: the changed fields, and the
+2. `gg jira status` — see where each epic and ticket stands
+3. `gg jira pull` — see what changed in Jira: the changed fields, and the
    description and the acceptance criteria as Markdown drafts.
-   `pull --write` takes over the sprint and the lead into every language
-   copy
-5. Work every other change from Jira into the file, in every language
+   `pull --write` takes over the sprint, the lead and the labels into
+   every language copy
+4. Work every other change from Jira into the file, in every language
    copy; write a file for each issue that is new in Jira, named
    `<key>-<title>.md` in lower case, with the key in the field `Jira`:
    an epic into `epics`, everything else into `tickets`
+5. Commit what steps 1, 3 and 4 changed, the way the repo commits:
+   `gg jira push` refuses files with uncommitted changes
 6. `gg jira push <files>` — see what would go to Jira: the files of
-   steps 1, 2 and 5 and the ones the agent created or changed. Get the
-   approval as [Let the coding agent trigger the sync](#let-the-coding-agent-trigger-the-sync)
-   says
-7. `gg jira push <files> --resolved <file> --write` — send the approved
-   files; `--resolved` names each file whose Jira changes were worked in
-   in step 5. Epics go before tickets, so a new ticket gets the key of
-   its new epic
-8. Commit the changed files like every other change of the repo
+   steps 1, 3 and 4 and the ones the agent created or changed. Tickets
+   go without asking again; a new epic or a changed epic text waits for
+   the project management, see
+   [Let the coding agent trigger the sync](#let-the-coding-agent-trigger-the-sync)
+7. `gg jira push <files> --resolved <file> --write` — send the files;
+   `--resolved` names each file whose Jira changes were worked in in
+   steps 3 and 4, never a file that was not pulled first. Epics go
+   before tickets, so a new ticket gets the key of its new epic
+8. Commit the files the push renamed or changed on the main branch,
+   the way the repo commits; where the main branch only takes pull
+   requests, through a pull request right away
 
 - The token never appears in the output, the repo or the commit
 - Without a token, or with one Jira rejects, every `gg jira` command
-  prints how to set it up
+  prints how to set it up; the agent shows that guide to the developer
+  by itself and goes on once the token is set
 - A file that changed in Jira is not pushed without `--resolved`, so no
   change made in Jira is lost
 
@@ -248,13 +318,18 @@ created or changed epics or tickets and the user wants them in Jira:
   every link and index row that points to the file
 - Epics and tickets are numbered apart: the Jira key replaces only the
   number of the file that is pushed
+- After `push --write` the renamed files are uncommitted: commit them
+  on the main branch the way the repo commits; where the main branch
+  only takes pull requests, through a pull request right away.
+  Uncommitted, they cannot be pushed again
 
 ## @conflicts Resolve a conflict
 
 - A conflict means the file and the issue both changed since the last
   sync. The sync decides nothing: it shows both
 - Read the changes of `pull`, compare them with the file and ask the
-  user which wins, point by point; for an epic the Product Owner decides
+  user which wins, point by point; for an epic the project management
+  decides
 - Write the result into every language copy, then push the file with
   `--resolved`; Jira then holds the merged version
 - A status changed by hand in Jira is a conflict too: the status comes
@@ -270,3 +345,8 @@ created or changed epics or tickets and the user wants them in Jira:
   future sprint of `board` or to the sprint of `jira.jsonc`
 - An epic or ticket of an older quarter is not synced: only the current
   quarter counts
+- Checkboxes reach Jira as the characters `☐` and `☑`, not as a
+  checklist to tick: Jira Data Center has no native checklists without
+  a plugin
+- A branch other than the main branch is not synced, nor is a file with
+  uncommitted changes
