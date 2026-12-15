@@ -8,7 +8,8 @@
   "isLayer": true,
 
   // Parent: dna_plan. This layer replaces the section @tools of its PM
-  // repo guide and of /gg-plan-intro, and its /gg-epic, so it only makes
-  // sense on top of it. A repo that lists dna_jira gets dna_plan too.
+  // repo guide and of /gg-plan-intro, and /gg-jira calls on its /gg-epic,
+  // so it only makes sense on top of it. A repo that lists dna_jira gets
+  // dna_plan too.
   "layers": ["dna_plan"]
 }

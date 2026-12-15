@@ -6,16 +6,36 @@
 - `jira.jsonc` im Wurzelordner des Repos hält die Einstellungen des
   Syncs; nur ein Repo, das sie hat, gleicht ab
 - Der [Leitfaden Jira-Sync](jira-sync-guide.md) sagt, wie. Nichts wird von
-  selbst abgeglichen: Der Coding-Agent stößt jeden Sync mit `gg jira` an,
-  für die Dateien, die er gerade angelegt oder geändert hat, und überträgt
-  sie, sobald der Nutzer zugestimmt hat; `/gg-epic` führt die ganze Runde
-  aus
-- Ein neues Epic erreicht Jira erst, wenn der Product Owner es freigibt
-- Ein Epic oder Ticket, das in Jira ist und bei dem sich nur Schätzung
-  oder Status geändert haben, geht ohne Nachfrage nach Jira: `gg jira
-  push` zieht den Vorgang entlang der Status von `jira.jsonc` weiter, so
-  wird ein Epic, dessen Tickets alle fertig sind, auch in Jira
-  geschlossen. Jeder Status braucht dort einen Weg in `statuses`
+  selbst abgeglichen: Der Coding-Agent stößt jeden Sync mit `gg jira` an;
+  `/gg-jira` führt die ganze Runde aus
+- Nur was auf dem Hauptbranch liegt, geht nach Jira. Sobald ein neues
+  oder geändertes Ticket dorthin gemergt ist, überträgt der Agent es im
+  selben Zug, ohne erneute Nachfrage: Er zeigt den Probelauf und
+  überträgt, dann committet er die Dateien, die auf ihren
+  Jira-Schlüssel umbenannt wurden, auf dem Hauptbranch, so wie das Repo
+  committet; wo der Hauptbranch nur Pull Requests annimmt, sofort über
+  einen Pull Request
+- Auch Entwickler gleichen ihre Tickets ab. Ein neues Epic oder ein
+  geänderter Epic-Text erreicht Jira erst, wenn das Projektmanagement es
+  freigibt; der Agent eines Entwicklers überträgt ein Epic nur, wenn
+  seine einzigen Änderungen die Schätzung, der Status und die Zeilen
+  seines Abschnitts `Tickets` sind
+- `gg jira push` zieht den Vorgang entlang der Status von `jira.jsonc`
+  weiter: Ein Ticket mit Code, das veröffentlicht und auf fertig gesetzt
+  wurde, schließt sein Push in Jira, ebenso ein Epic, dessen Tickets
+  alle fertig sind. Jeder Status braucht dort einen Weg in `statuses`
+- Die Zeile `Labels` wird in beide Richtungen abgeglichen: Der Push
+  setzt die Labels des Vorgangs, ein in Jira gesetztes oder entferntes
+  Label kommt in die Zeile zurück und, wenn es neu ist, in `labels.md`.
+  Das Label des Repos steht nie in der Zeile
+- Die Schätzung geht in das Feld `fields.estimate` aus `jira.jsonc`,
+  z. B. Story Points: Ein Personentag ist ein Punkt
+- Jira-Schlüssel gehen als reiner Text nach Jira, und Abschnitte, die
+  nichts oder nur einen Platzhalter enthalten, bleiben aus der
+  Beschreibung heraus
+- Fehlt `JIRA_TOKEN` oder wird es abgelehnt, zeigt der Agent von sich
+  aus die Anleitung von `gg jira token`; er fragt nie im Chat nach dem
+  Token
 - Der Sprint, den ein Ticket in seinem Feld `Sprint` nennt, wird in Jira
   gesetzt, wenn es ihn dort gibt und er aktiv oder künftig ist. Ein
   Ticket ohne Sprint oder mit einem Platzhalter bleibt in seinem
