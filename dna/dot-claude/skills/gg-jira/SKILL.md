@@ -38,8 +38,11 @@ each epic in step with its tickets" of
 - The push sets the sprint a ticket names in its field `Sprint` when it
   exists in Jira and is active or future; a ticket without one, or with
   a placeholder, stays in its planned sprint or goes into the sprint of
-  `jira.jsonc`. Never create a sprint: report one the push notes as
-  closed or missing to the user. Epics are in no sprint
+  `jira.jsonc`. A ticket whose field `Sprint` says `Backlog` is in no
+  sprint in Jira: the push takes it out of a sprint it is in and never
+  puts it into the sprint of `jira.jsonc`; `backlog` in `jira.jsonc`
+  lists the words, default `Backlog`. Never create a sprint: report one
+  the push notes as closed or missing to the user. Epics are in no sprint
 - `gg jira` needs gg; without it, point the user to the install guide
 - Without `jira.jsonc`, set it up with the user first, as the guide says;
   read the IDs from a Jira connection if one is available, else ask

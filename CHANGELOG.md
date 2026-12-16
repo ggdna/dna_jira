@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Describe `Backlog` as a value of the field `Sprint`: such a ticket is in
+no sprint in Jira, the push takes it out of a sprint it is in and never
+puts it into the sprint of `sprint`; `backlog` in `jira.jsonc` lists the
+words, default `Backlog`
+
 ## 0.3.1 - 2026-12-16
 
 - Finished epics and tickets go to Jira too and are closed there; the

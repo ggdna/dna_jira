@@ -21,8 +21,9 @@ them with Jira.
   hold nothing are left out. A ticket goes into the sprint its file
   names when that sprint
   is active or future on the board `board`; one without a sprint stays in
-  its planned sprint or goes into the sprint of `jira.jsonc`. The sync
-  never creates sprints: one that does not exist is reported. The
+  its planned sprint or goes into the sprint of `jira.jsonc`; one whose
+  field `Sprint` says `Backlog` is in no sprint. The sync never creates
+  sprints: one that does not exist is reported. The
   project's settings are
   in `jira.jsonc`, the token in `JIRA_TOKEN`; `gg jira token` tells how to
   set it up
