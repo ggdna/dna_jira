@@ -177,9 +177,9 @@ stakeholders read the plan and where the sprints are planned.
     "labels": "Labels",
   },
   "statuses": {
-    "Entwurf": "Eingegangen",
-    "in Arbeit": "In Progress",
-    "done": ["In Progress", "Done"],
+    "Entwurf": "10210", // Eingegangen
+    "in Arbeit": "3", // In Progress
+    "done": ["3", "10211"], // In Progress, Done
   },
   "placeholders": ["Bisher keine zugeordnet", "Bisher nichts benannt", "offen", "-"],
   "footer": "Quelle: {link} im Projektmanagement-Repo.",
@@ -187,7 +187,8 @@ stakeholders read the plan and where the sprints are planned.
 ```
 
 - `baseUrl`, `project` — the Jira server and the project key
-- `issueTypes` — the issue type of an epic and of a ticket
+- `issueTypes` — the issue type of an epic and of a ticket, by its name
+  or by its ID
 - `label` — marks the issues of this repo; usually the name of the repo
 - `language` — the language copy whose text goes to Jira; default the
   first folder in `pm`
@@ -219,9 +220,12 @@ stakeholders read the plan and where the sprints are planned.
   the row of the labels, by default `Labels`, see
   [Know the labels](#know-the-labels)
 - `statuses` — the Jira status for each status of an epic or a ticket.
-  Where Jira offers no direct transition, give the path, e.g.
-  `["In Progress", "Done"]`. Give every status a path, so an epic whose
-  tickets are all done is closed in Jira too
+  Give the statuses by their IDs, with the name as a comment: Jira
+  translates the names of the statuses into the language of each user,
+  so a path of names works only for users with the same language; the
+  IDs are the same for everyone. Where Jira offers no direct
+  transition, give the path, e.g. `["3", "10211"]`. Give every status a
+  path, so an epic whose tickets are all done is closed in Jira too
 - `placeholders` — the texts that stand for nothing: a section or a
   list group that holds only one of them is left out of the
   description. The default covers the usual German and English ones
@@ -234,7 +238,8 @@ stakeholders read the plan and where the sprints are planned.
   MCP server or the REST API: `/rest/api/2/field` lists the fields, among
   them `Epic Name` and `Epic Link`,
   `/rest/api/2/issue/createmeta/<project>/issuetypes` the issue types and
-  their fields; the ID of the board is in its URL (`rapidView=313`),
+  their fields, `/rest/api/2/project/<project>/statuses` the statuses of
+  each issue type with their IDs; the ID of the board is in its URL (`rapidView=313`),
   `/rest/agile/1.0/board/<board>/sprint` lists its sprints with their
   IDs
 

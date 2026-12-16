@@ -25,8 +25,9 @@ them with Jira.
   field `Sprint` says `Backlog` is in no sprint. The sync never creates
   sprints: one that does not exist is reported. The
   project's settings are
-  in `jira.jsonc`, the token in `JIRA_TOKEN`; `gg jira token` tells how to
-  set it up
+  in `jira.jsonc`, the statuses there by their IDs, because Jira
+  translates their names per user, the token in `JIRA_TOKEN`;
+  `gg jira token` tells how to set it up
 - `dna/doc/en/guides/jira-export-guide.md` — how the next tickets of one
   person, one sprint's worth, are exported as a CSV file for Jira, in a
   repo that does not sync
