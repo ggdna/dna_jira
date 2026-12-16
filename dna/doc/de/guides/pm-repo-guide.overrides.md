@@ -40,8 +40,12 @@
   gesetzt, wenn es ihn dort gibt und er aktiv oder künftig ist. Ein
   Ticket ohne Sprint oder mit einem Platzhalter bleibt in seinem
   eingeplanten Sprint oder kommt in den Sprint aus `sprint` in
-  `jira.jsonc`. Der Sync legt nie einen Sprint an: Einen, den es nicht
-  gibt, meldet er, statt ihn anzulegen. Epics sind in keinem Sprint
+  `jira.jsonc`. Ein Ticket, dessen Feld `Backlog` nennt, ist in Jira in
+  keinem Sprint: Der Push nimmt es aus einem Sprint heraus, in dem es
+  steckt, und setzt es nie in den Sprint aus `sprint`; `backlog` in
+  `jira.jsonc` nennt die Wörter, Standard `Backlog`. Der Sync legt nie
+  einen Sprint an: Einen, den es nicht gibt, meldet er, statt ihn
+  anzulegen. Epics sind in keinem Sprint
 - Ein neues Epic oder Ticket bekommt den Schlüssel, den Jira ihm gibt, in
   seinen Dateinamen, seine Titelzeile und jeden Link darauf
 - Ein Repo ohne `jira.jsonc` kann stattdessen Tickets exportieren: die

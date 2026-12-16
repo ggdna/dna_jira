@@ -89,12 +89,21 @@ stakeholders read the plan and where the sprints are planned.
   or `n. n.`, stays in its active or future sprint in Jira; in no sprint,
   or only in closed ones, it goes into the sprint of `sprint` in
   `jira.jsonc`, e.g. the sprint the team plans from
+- A ticket whose field `Sprint` says `Backlog` — in any case, before the
+  first comma — is in no sprint in Jira: the push looks up no sprint,
+  never puts the ticket into the sprint of `sprint`, and takes it out of
+  an active or future sprint it is in, noting `moved to the backlog`.
+  `backlog` in `jira.jsonc` lists the words that mean the backlog,
+  default `Backlog`
 - Without `board` the sprint a ticket names is not sent; the push notes
   it
 - A sprint changed in Jira is a change in Jira: `pull --write` takes its
-  name into the ticket, and the file is pushed with `--resolved`
+  name into the ticket, and the file is pushed with `--resolved`. When
+  Jira took a ticket that names a sprint out of its sprint,
+  `pull --write` writes `Backlog` into the field
 - The dry run of `push` shows a ticket whose sprint changes as
-  `(sprint A → B)`
+  `(sprint A → B)`, and one it would take out of its sprint as
+  `(sprint A → Backlog)`
 - Epics are in no sprint
 
 ## Know the labels
@@ -141,6 +150,7 @@ stakeholders read the plan and where the sprints are planned.
   "language": "de",
   "sprint": 42,
   "board": 313,
+  "backlog": ["Backlog"],
   "done": ["done", "Done"],
   "repoUrl": "https://dev.azure.com/org/project/_git/sample_pm",
   "repoBranch": "main",
@@ -187,6 +197,8 @@ stakeholders read the plan and where the sprints are planned.
 - `board` — the ID of the agile board whose sprints the tickets name, see
   [Know the sprints](#know-the-sprints); without it, the sprint of a
   ticket is not sent
+- `backlog` — the words in the field `Sprint` that mean "in no sprint",
+  see [Know the sprints](#know-the-sprints); default `["Backlog"]`
 - `done` — the status values of a finished epic or ticket; such a file
   whose issue has reached the last status of its path in `statuses` is
   `closed` and leaves the sync
