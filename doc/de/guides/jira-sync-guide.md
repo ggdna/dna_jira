@@ -20,9 +20,12 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 - Jedes Epic ist ein Vorgang vom Typ `Epic`, jedes Ticket ein Vorgang vom
   Typ aus `issueTypes.ticket`, verknüpft mit seinem Epic: dem Epic, das es
   unter `Zahlt ein auf` nennt. Ein Epic hat mehrere Tickets
-- Ein fertiges Ticket oder Epic, das noch nicht in Jira ist, bleibt
-  draußen: Der Sync legt nie einen Vorgang für etwas an, das schon
-  erledigt ist
+- Auch fertige Tickets und Epics gehen nach Jira: Der Push legt den
+  Vorgang an und schließt ihn gleich. Ein fertiges Ticket kommt in keinen
+  Sprint, außer seine Datei nennt einen aktiven oder künftigen
+- Ein Ticket oder Epic, das im Repo fertig und in Jira geschlossen ist,
+  hat den Sync verlassen: Jira kann einen geschlossenen Vorgang
+  schreibschützen
 - Nur was auf dem Hauptbranch des Repos liegt, geht nach Jira, siehe
   [Den Coding-Agenten den Sync anstoßen lassen](#let-the-coding-agent-trigger-the-sync)
 - Jeder Vorgang trägt das Label des Repos, daran erkennt der Sync, welche
@@ -197,7 +200,8 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
   siehe [Die Sprints kennen](#know-the-sprints); ohne sie wird der Sprint
   eines Tickets nicht übertragen
 - `done` — die Statuswerte eines fertigen Epics oder Tickets; eine solche
-  Datei ohne Jira-Schlüssel bleibt aus dem Sync heraus
+  Datei, deren Vorgang den letzten Status seines Wegs aus `statuses`
+  erreicht hat, ist `closed` und verlässt den Sync
 - `repoUrl`, `repoBranch` — wohin die Links in Jira führen: Azure DevOps
   oder GitHub. `repoBranch` ist zugleich der Hauptbranch, den der Push
   prüft, Standard ist `main`
@@ -277,6 +281,9 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 - `new in Jira` — ein Vorgang mit dem Label des Repos ohne Datei
 - `missing in Jira` — die Datei nennt einen Vorgang, den es nicht gibt
 - `in sync` — nichts zu tun
+- `closed` — die Datei ist fertig und der Vorgang hat seinen letzten
+  Status erreicht: Sie hat den Sync verlassen, `pull` listet sie nicht und
+  `push` überträgt sie nicht
 - Ein Vorgang, dessen Typ nicht passt, z. B. eine frühere Story, die
   jetzt ein Epic ist, wird mit beiden Typen gezeigt; verschiebe ihn in
   Jira auf den richtigen Typ, bevor er übertragen werden kann

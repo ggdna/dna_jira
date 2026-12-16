@@ -20,8 +20,11 @@ stakeholders read the plan and where the sprints are planned.
 - Each epic is an issue of the type `Epic`, each ticket an issue of the
   type of `issueTypes.ticket`, linked to its epic: the epic it names
   under `Contributes to`. An epic has several tickets
-- A finished ticket or epic that is not in Jira yet stays out: the sync
-  never creates an issue for something that is done already
+- Finished tickets and epics go to Jira too: the push creates the issue
+  and closes it right away. A finished ticket goes into no sprint, unless
+  its file names one that is active or future
+- A ticket or epic that is done in the repo and closed in Jira has left
+  the sync: Jira may make a closed issue read-only
 - Only what is on the main branch of the repo goes to Jira, see
   [Let the coding agent trigger the sync](#let-the-coding-agent-trigger-the-sync)
 - Each issue carries the label of the repo, which tells the sync which
@@ -185,7 +188,8 @@ stakeholders read the plan and where the sprints are planned.
   [Know the sprints](#know-the-sprints); without it, the sprint of a
   ticket is not sent
 - `done` — the status values of a finished epic or ticket; such a file
-  without Jira key stays out of the sync
+  whose issue has reached the last status of its path in `statuses` is
+  `closed` and leaves the sync
 - `repoUrl`, `repoBranch` — where the links in Jira lead: Azure DevOps or
   GitHub. `repoBranch` is also the main branch the push checks, by
   default `main`
@@ -263,6 +267,9 @@ stakeholders read the plan and where the sprints are planned.
 - `new in Jira` — an issue with the label of the repo that has no file
 - `missing in Jira` — the file names an issue that does not exist
 - `in sync` — nothing to do
+- `closed` — the file is done and the issue has reached its last status:
+  it has left the sync, `pull` does not list it and `push` does not send
+  it
 - An issue whose type does not match, e.g. a former story that is now an
   epic, is shown with both types; move it to the right type in Jira
   before it can be pushed
