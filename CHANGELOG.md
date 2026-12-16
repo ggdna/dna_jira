@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 - 2026-12-16
 
 - Finished epics and tickets go to Jira too and are closed there; the
-  state `closed` of a file that is done and closed in Jira is described
+state `closed` of a file that is done and closed in Jira is described
 
 ## 0.3.0 - 2026-12-15
 
