@@ -1,8 +1,8 @@
 ## @tools Sync the epics and tickets with Jira
 
 - The epics and the tickets go to Jira; an epic is an issue of the type
-  `Epic`, each of its tickets an issue linked to it. Finished ones that
-  are not in Jira yet stay out
+  `Epic`, each of its tickets an issue linked to it. Finished ones go
+  too and are closed there right away
 - `jira.jsonc` at the root of the repo holds the settings of the sync;
   only a repo that has it syncs
 - The [Jira sync guide](jira-sync-guide.md) says how. Nothing syncs by

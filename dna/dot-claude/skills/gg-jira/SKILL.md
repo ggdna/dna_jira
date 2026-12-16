@@ -12,8 +12,9 @@ each epic in step with its tickets" of
 
 ## @important Important
 
-- Epics and tickets go to Jira; finished ones that are not in Jira yet
-  stay out
+- Epics and tickets go to Jira, finished ones too: their push creates
+  and closes the issue. A file that is done and closed in Jira is
+  `closed` and has left the sync
 - Only the main branch syncs: `gg jira push` refuses on another branch
   and for files with uncommitted changes. Commit first. The main branch
   is the branch `repoBranch` of `jira.jsonc` names, by default `main`

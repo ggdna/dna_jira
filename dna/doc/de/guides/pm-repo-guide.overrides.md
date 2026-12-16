@@ -2,7 +2,7 @@
 
 - Die Epics und die Tickets gehen nach Jira; ein Epic ist ein Vorgang vom
   Typ `Epic`, jedes seiner Tickets ein Vorgang, der mit ihm verknüpft ist.
-  Fertige, die noch nicht in Jira sind, bleiben draußen
+  Auch fertige gehen mit und werden dort gleich geschlossen
 - `jira.jsonc` im Wurzelordner des Repos hält die Einstellungen des
   Syncs; nur ein Repo, das sie hat, gleicht ab
 - Der [Leitfaden Jira-Sync](jira-sync-guide.md) sagt, wie. Nichts wird von
