@@ -10,7 +10,7 @@ them with Jira.
 - `dna/doc/en/guides/jira-sync-guide.md` — how the epics and tickets are
   synced with Jira Data Center in both directions with `gg jira`: an epic
   becomes an issue of the type `Epic`, each of its tickets an issue linked
-  to it; finished ones that are not in Jira yet stay out. Nothing syncs by
+  to it; finished ones go too and are closed there. Nothing syncs by
   itself: the coding agent pushes a new or changed ticket as soon as it
   is merged into the main branch, without being asked again, `--all`
   only on request; only the main branch syncs. Developers sync their
