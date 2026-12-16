@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.3 - 2026-12-16
+
+### Changed
+
+- Give the statuses of `statuses` in `jira.jsonc` by their IDs, with the
+names as comments: Jira translates status names per user, so a path of
+names works only for users with the same language;
+`/rest/api/2/project/<project>/statuses` lists the IDs. `issueTypes`
+may hold IDs too
+
 ## 0.3.2 - 2026-12-16
 
 ### Added

@@ -1,6 +1,6 @@
 name: dna_jira
 description: "DNA layer: syncs the user stories of a project management repo with Jira and exports its tickets as a CSV file for the Jira import"
-version: 0.3.2
+version: 0.3.3
 repository: https://github.com/ggdna/dna_jira.git
 
 environment:

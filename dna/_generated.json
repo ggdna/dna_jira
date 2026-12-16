@@ -23,7 +23,7 @@
       "ecosystem": null,
       "resolvedVersion": null,
       "via": null,
-      "hash": "0x66e5ed30898c664a"
+      "hash": "0x5358d111dc2ba91b"
     }
   ],
   "claude": {
@@ -82,7 +82,7 @@
     },
     {
       "path": "doc/de/guides/jira-sync-guide.md",
-      "hash": "0xe57b6e6cfcccb332"
+      "hash": "0x67ada1d173df4336"
     },
     {
       "path": "doc/de/guides/pm-repo-guide.md",
@@ -106,7 +106,7 @@
     },
     {
       "path": "doc/en/guides/jira-sync-guide.md",
-      "hash": "0x424e1fe724edd471"
+      "hash": "0x4105850c91082d4d"
     },
     {
       "path": "doc/en/guides/pm-repo-guide.md",
@@ -130,7 +130,7 @@
     },
     {
       "path": "doc/fa/guides/jira-sync-guide.md",
-      "hash": "0x62f6307e6775706e"
+      "hash": "0xe07e0742e0745a10"
     },
     {
       "path": "doc/fa/guides/pm-repo-guide.md",

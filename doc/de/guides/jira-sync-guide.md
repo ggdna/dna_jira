@@ -188,9 +188,9 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
     "labels": "Labels",
   },
   "statuses": {
-    "Entwurf": "Eingegangen",
-    "in Arbeit": "In Progress",
-    "done": ["In Progress", "Done"],
+    "Entwurf": "10210", // Eingegangen
+    "in Arbeit": "3", // In Progress
+    "done": ["3", "10211"], // In Progress, Done
   },
   "placeholders": ["Bisher keine zugeordnet", "Bisher nichts benannt", "offen", "-"],
   "footer": "Quelle: {link} im Projektmanagement-Repo.",
@@ -198,7 +198,8 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 ```
 
 - `baseUrl`, `project` — der Jira-Server und der Projektschlüssel
-- `issueTypes` — der Vorgangstyp eines Epics und eines Tickets
+- `issueTypes` — der Vorgangstyp eines Epics und eines Tickets, mit
+  seinem Namen oder seiner ID
 - `label` — kennzeichnet die Vorgänge dieses Repos; meist der Name des
   Repos
 - `language` — die Sprachfassung, deren Text nach Jira geht; Standard ist
@@ -233,9 +234,13 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
   Zeile der Labels, Standard ist `Labels`, siehe
   [Die Labels kennen](#know-the-labels)
 - `statuses` — der Jira-Status zu jedem Status eines Epics oder Tickets.
-  Wo Jira keinen direkten Übergang anbietet, gib den Weg an, z. B.
-  `["In Progress", "Done"]`. Gib jedem Status einen Weg, so wird ein
-  Epic, dessen Tickets alle fertig sind, auch in Jira geschlossen
+  Gib die Status mit ihren IDs an, den Namen als Kommentar: Jira
+  übersetzt die Namen der Status in die Sprache jedes Nutzers, ein Weg
+  aus Namen funktioniert also nur für Nutzer mit derselben Sprache; die
+  IDs sind für alle gleich. Wo Jira keinen direkten Übergang anbietet,
+  gib den Weg an, z. B. `["3", "10211"]`. Gib jedem Status einen Weg, so
+  wird ein Epic, dessen Tickets alle fertig sind, auch in Jira
+  geschlossen
 - `placeholders` — die Texte, die für nichts stehen: Ein Abschnitt oder
   eine Listengruppe, die nur einen davon enthält, bleibt aus der
   Beschreibung heraus. Der Standard deckt die üblichen deutschen und
@@ -248,7 +253,8 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
   MCP-Server oder die REST-API: `/rest/api/2/field` listet die Felder,
   darunter `Epic Name` und `Epic Link`,
   `/rest/api/2/issue/createmeta/<project>/issuetypes` die Vorgangstypen
-  und ihre Felder; die ID des Boards steht in seiner URL
+  und ihre Felder, `/rest/api/2/project/<project>/statuses` die Status
+  jedes Vorgangstyps mit ihren IDs; die ID des Boards steht in seiner URL
   (`rapidView=313`), `/rest/agile/1.0/board/<board>/sprint` listet seine
   Sprints mit ihren IDs
 
