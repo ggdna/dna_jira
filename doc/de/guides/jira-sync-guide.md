@@ -96,13 +96,22 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
   `n. n.` bleibt in seinem aktiven oder künftigen Sprint in Jira; ist es
   in keinem Sprint oder nur in abgeschlossenen, kommt es in den Sprint aus
   `sprint` in `jira.jsonc`, z. B. den Sprint, aus dem das Team plant
+- Ein Ticket, dessen Feld `Sprint` `Backlog` nennt — ohne Rücksicht auf
+  Groß- und Kleinschreibung, vor dem ersten Komma —, ist in Jira in
+  keinem Sprint: Der Push sucht keinen Sprint, setzt das Ticket nie in den
+  Sprint aus `sprint` und nimmt es aus einem aktiven oder künftigen
+  Sprint heraus, in dem es steckt; er vermerkt `moved to the backlog`.
+  `backlog` in `jira.jsonc` nennt die Wörter, die für das Backlog stehen,
+  Standard `Backlog`
 - Ohne `board` wird der Sprint, den ein Ticket nennt, nicht übertragen;
   der Push vermerkt das
 - Ein in Jira geänderter Sprint ist eine Änderung in Jira: `pull --write`
   übernimmt seinen Namen ins Ticket, und die Datei geht mit `--resolved`
-  hinaus
+  hinaus. Hat Jira ein Ticket, das einen Sprint nennt, aus seinem Sprint
+  genommen, schreibt `pull --write` `Backlog` ins Feld
 - Der Probelauf von `push` zeigt ein Ticket, dessen Sprint sich ändert,
-  mit `(sprint A → B)`
+  mit `(sprint A → B)`, und eines, das er aus seinem Sprint nähme, mit
+  `(sprint A → Backlog)`
 - Epics sind in keinem Sprint
 
 ## Die Labels kennen <a id="know-the-labels"></a>
@@ -152,6 +161,7 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
   "language": "de",
   "sprint": 42,
   "board": 313,
+  "backlog": ["Backlog"],
   "done": ["done", "Done"],
   "repoUrl": "https://dev.azure.com/org/project/_git/sample_pm",
   "repoBranch": "main",
@@ -199,6 +209,9 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 - `board` — die ID des Agile-Boards, dessen Sprints die Tickets nennen,
   siehe [Die Sprints kennen](#know-the-sprints); ohne sie wird der Sprint
   eines Tickets nicht übertragen
+- `backlog` — die Wörter im Feld `Sprint`, die „in keinem Sprint"
+  bedeuten, siehe [Die Sprints kennen](#know-the-sprints); Standard
+  `["Backlog"]`
 - `done` — die Statuswerte eines fertigen Epics oder Tickets; eine solche
   Datei, deren Vorgang den letzten Status seines Wegs aus `statuses`
   erreicht hat, ist `closed` und verlässt den Sync
