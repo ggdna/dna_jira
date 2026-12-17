@@ -15,7 +15,7 @@
       "ecosystem": "node",
       "resolvedVersion": "6.1.0",
       "via": null,
-      "hash": "0x1c18aa043d6cf105"
+      "hash": "0x715ddacb878c7c48"
     },
     {
       "name": "self",
@@ -23,7 +23,7 @@
       "ecosystem": null,
       "resolvedVersion": null,
       "via": null,
-      "hash": "0x5358d111dc2ba91b"
+      "hash": "0xc877990dc2603a56"
     }
   ],
   "claude": {
@@ -38,7 +38,7 @@
   "instances": [
     {
       "path": ".claude/CLAUDE_dna_jira.md",
-      "hash": "0x65c18fdcacd45ba4"
+      "hash": "0xe28322d9c75ffb4a"
     },
     {
       "path": ".claude/CLAUDE_dna_plan.md",
@@ -54,11 +54,11 @@
     },
     {
       "path": ".claude/skills/gg-jira/SKILL.md",
-      "hash": "0x28f05c547b5b80c7"
+      "hash": "0xf556ba0e771d58d1"
     },
     {
       "path": ".claude/skills/gg-plan-intro/SKILL.md",
-      "hash": "0x75a76ee41b7653ce"
+      "hash": "0x2a0e2ffa4975e3ae"
     },
     {
       "path": ".claude/skills/gg-plan-report/SKILL.md",
@@ -82,11 +82,11 @@
     },
     {
       "path": "doc/de/guides/jira-sync-guide.md",
-      "hash": "0x67ada1d173df4336"
+      "hash": "0xccc4826921cdffa8"
     },
     {
       "path": "doc/de/guides/pm-repo-guide.md",
-      "hash": "0x7cb8a42c771ada6e"
+      "hash": "0xb74aea1db025898c"
     },
     {
       "path": "doc/de/guides/report-guide.md",
@@ -106,11 +106,11 @@
     },
     {
       "path": "doc/en/guides/jira-sync-guide.md",
-      "hash": "0x4105850c91082d4d"
+      "hash": "0x135e7b05c93b0e62"
     },
     {
       "path": "doc/en/guides/pm-repo-guide.md",
-      "hash": "0xb4160f51a431727d"
+      "hash": "0xd45dcf6232a3f256"
     },
     {
       "path": "doc/en/guides/report-guide.md",
@@ -130,11 +130,11 @@
     },
     {
       "path": "doc/fa/guides/jira-sync-guide.md",
-      "hash": "0xe07e0742e0745a10"
+      "hash": "0x98f15d84d478c9a2"
     },
     {
       "path": "doc/fa/guides/pm-repo-guide.md",
-      "hash": "0xfd6a1fda7339e6e9"
+      "hash": "0x709675eb8670d7ba"
     },
     {
       "path": "doc/fa/guides/report-guide.md",

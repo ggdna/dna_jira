@@ -15,7 +15,7 @@
   "domain": [
     "epics and tickets synced with Jira Data Center in both directions, settings in jira.jsonc",
     "tickets without active or future sprint go into the sprint of jira.jsonc; no sprints created",
-    "tickets pushed once merged into main, labels both ways, estimate as story points, done closes the issue",
+    "tickets pushed as soon as their branch is pushed, labels both ways, estimate as story points, done closes the issue",
     "CSV export of the next tickets of one person for the Jira import",
   ],
 
@@ -26,7 +26,7 @@
     "uses": {
       "helix": "DNA engine: instantiates dna/, runDnaTest",
       "dna_plan": "parent layer: PM repo guide, epics, tickets, labels; dna_jira replaces its section @tools, /gg-jira calls on its /gg-epic",
-      "gg": "gg jira status|pull|push|token runs the sync; push only from the main branch",
+      "gg": "gg jira status|pull|push|token runs the sync; push from the main branch or a pushed branch",
     },
 
     // "<repo-b>": "why / API"

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@ggdna/dna-plan':
-        specifier: ^6.1.0
-        version: 6.1.0
+        specifier: ^6.2.0
+        version: 6.2.0
     devDependencies:
       '@types/node':
         specifier: ^26.6.6
@@ -21,8 +21,8 @@ importers:
 
 packages:
 
-  '@ggdna/dna-plan@6.1.0':
-    resolution: {integrity: sha512-GmaPzRrAiIWpDb9HRtSFbCZMUswozy1EaXbm+hbVPFcyXFOmx6ylA5gbBdyIFtOA0Uh7ZX/XuF6Ay2GQ9+psmQ==}
+  '@ggdna/dna-plan@6.2.0':
+    resolution: {integrity: sha512-is5phvwC5qH3B034PCW4V/7I03UYIwBXd/gJC4renzH8JJU5l0sn/f3HBIs+9cXnnUSA8Fdn1yUMkk4kz61EaA==}
     engines: {node: '>=24'}
 
   '@types/node@26.6.12':
@@ -38,7 +38,7 @@ packages:
 
 snapshots:
 
-  '@ggdna/dna-plan@6.1.0': {}
+  '@ggdna/dna-plan@6.2.0': {}
 
   '@types/node@26.6.12':
     dependencies:

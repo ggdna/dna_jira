@@ -11,9 +11,12 @@ them with Jira.
   synced with Jira Data Center in both directions with `gg jira`: an epic
   becomes an issue of the type `Epic`, each of its tickets an issue linked
   to it; finished ones go too and are closed there. Nothing syncs by
-  itself: the coding agent pushes a new or changed ticket as soon as it
-  is merged into the main branch, without being asked again, `--all`
-  only on request; only the main branch syncs. Developers sync their
+  itself: the coding agent pushes a new or changed epic or ticket as
+  soon as its branch is pushed, without being asked again, `--all` only
+  on request; the files renamed to their Jira key are committed on the
+  same branch and pushed again, the links in Jira point to the main
+  branch. An issue another branch created shows as `on a branch` and
+  gets no file. Developers sync their
   tickets, a new epic or a changed epic text needs the project
   management. The row `Labels` is synced in both directions, the
   estimate goes to `fields.estimate`, a ticket set to done after its
@@ -35,8 +38,10 @@ them with Jira.
   the rules of dna_plan's `/gg-epic`, pulls, works in the changes and
   pushes
 - `/gg-jira-export` — the CSV export
-- `CLAUDE.md` — tells the AI to trigger the sync itself as soon as a
-  ticket is on the main branch, to show the token guide when the token
+- `CLAUDE.md` — tells the AI to trigger the sync itself as soon as the
+  branch of a ticket is pushed, to run `gg jira status` whenever it
+  starts working in the repo and push what was left behind, to show
+  the token guide when the token
   is missing, and when to offer the export; it lands in the
   managed block of the project's `CLAUDE.md` after the one of dna_plan
 
@@ -48,10 +53,15 @@ name: `dna/doc/de/guides/`, `dna/doc/fa/guides/`.
 Parent: `dna_plan`. The layer replaces sections of it, so it only makes
 sense on top of it, and a repo that lists `dna_jira` gets `dna_plan` too:
 
-| File of dna_plan                               | Tag      | Becomes                              |
-| ---------------------------------------------- | -------- | ------------------------------------ |
-| `dna/doc/<lang>/guides/pm-repo-guide.md`       | `@tools` | Sync the epics and tickets with Jira |
-| `dna/dot-claude/skills/gg-plan-intro/SKILL.md` | `@tools` | Bring the plan to Jira               |
+| File of dna_plan                               | Tag       | Becomes                              |
+| ---------------------------------------------- | --------- | ------------------------------------ |
+| `dna/doc/<lang>/guides/pm-repo-guide.md`       | `@tools`  | Sync the epics and tickets with Jira |
+| `dna/doc/<lang>/guides/pm-repo-guide.md`       | `@pushed` | After a ticket is pushed             |
+| `dna/dot-claude/skills/gg-plan-intro/SKILL.md` | `@tools`  | Bring the plan to Jira               |
+
+`@pushed` says to push the new and changed epics and tickets to Jira as
+soon as their branch is pushed, to commit the files renamed to their
+Jira key and to push again.
 
 `/gg-epic` of dna_plan is no longer replaced: it keeps the epics in step
 with their tickets and proposes epics. The sync is the new skill

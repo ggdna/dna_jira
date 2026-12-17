@@ -26,7 +26,8 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 - Ein Ticket oder Epic, das im Repo fertig und in Jira geschlossen ist,
   hat den Sync verlassen: Jira kann einen geschlossenen Vorgang
   schreibschützen
-- Nur was auf dem Hauptbranch des Repos liegt, geht nach Jira, siehe
+- Sie gehen, sobald ihr Branch gepusht ist, nicht erst nach dem Merge:
+  Was committet und gepusht ist, geht nach Jira, siehe
   [Den Coding-Agenten den Sync anstoßen lassen](#let-the-coding-agent-trigger-the-sync)
 - Jeder Vorgang trägt das Label des Repos, daran erkennt der Sync, welche
   Vorgänge zu ihm gehören, und die Labels seiner Datei, siehe
@@ -38,27 +39,41 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
   Tickets fertig sind. Jeder Sync bringt sie zuerst in Takt, so folgt
   Jira den Tickets, ohne dass jemand das Epic von Hand weiterzieht
 - Vorgänge, die in Jira angelegt wurden, kommen auch ins Repo: Der Sync
-  listet sie, und sie bekommen eine Datei in jeder Sprache
+  listet sie, und sie bekommen eine Datei in jeder Sprache. Ein Vorgang,
+  den ein anderer Branch angelegt hat, gehört nicht dazu, siehe
+  [Die Zustände lesen](#read-the-states)
 
 ## Den Coding-Agenten den Sync anstoßen lassen <a id="let-the-coding-agent-trigger-the-sync"></a>
 
 - Nichts wird von selbst abgeglichen: Der Coding-Agent stößt jeden Sync
   mit den Befehlen von `gg jira` an, wenn die Arbeit es verlangt
-- Nur was auf dem Hauptbranch des PM-Repos liegt, geht nach Jira:
-  `gg jira push` verweigert auf einem anderen Branch und bei Dateien mit
-  nicht committeten Änderungen. Der Hauptbranch ist der Branch, den
-  `repoBranch` in `jira.jsonc` nennt, Standard ist `main`; genau das
-  prüft der Push. Ein Ticket, das auf einem Branch geschrieben wurde,
-  erreicht Jira, sobald der Branch gemergt ist
-- Sobald ein neues oder geändertes Ticket in den Hauptbranch gemergt
-  ist, überträgt der Agent es im selben Zug, mit Namen und ohne erneute
-  Nachfrage: Er zeigt den Probelauf, `gg jira push <Dateien>`, und
-  überträgt mit `--write`
-- Danach committet er die Dateien, die der Push auf ihren
-  Jira-Schlüssel umbenannt hat, auf dem Hauptbranch, so wie das Repo
-  committet; wo der Hauptbranch nur Pull Requests annimmt, sofort über
-  einen Pull Request, siehe
+- Epics und Tickets gehen nach Jira, sobald ihr Branch gepusht ist:
+  Gleich nach `gg do push`, oder jedem anderen Push des Branches, führt
+  der Agent `gg jira push <Dateien>` für die Epics und Tickets aus, die
+  er angelegt oder geändert hat, mit Namen und ohne erneute Nachfrage:
+  Er zeigt den Probelauf und überträgt mit `--write`
+- `gg jira push` verweigert, solange der Branch nicht gepusht ist, also
+  keinen Upstream hat oder Commits, die der Upstream noch nicht hat, und
+  bei Dateien mit nicht committeten Änderungen. Der Hauptbranch, der
+  Branch, den `repoBranch` in `jira.jsonc` nennt, Standard ist `main`,
+  braucht keinen Upstream
+- Danach committet der Agent die Dateien, die der Push auf ihren
+  Jira-Schlüssel umbenannt hat, auf demselben Branch, so wie das Repo
+  committet, und pusht den Branch erneut; sie erreichen den Hauptbranch
+  mit dem Ticket, siehe
   [Einem neuen Epic oder Ticket seine Jira-Nummer geben](#give-a-new-epic-or-ticket-its-jira-number)
+- Die Links in Jira zeigen auf den Hauptbranch, `repoBranch`: Sie
+  funktionieren, sobald das Ticket gemergt ist
+- `gg jira status` zeigt einen Vorgang, den ein anderer Branch angelegt
+  hat, als `on a branch`. Schreibe nie eine Datei für ihn: Er kommt mit
+  seinem Branch
+- Immer wenn der Agent die Arbeit in einem PM-Repo mit `jira.jsonc`
+  beginnt, führt er zuerst `gg jira status` aus und überträgt, was
+  `new in repo` oder `changed in repo` und committet und gepusht ist:
+  Tickets ohne Nachfrage, Epics nach der Regel weiter unten. Er sagt dem
+  Nutzer, was er übertragen hat. Das fängt auf, was eine frühere Sitzung
+  oder ein Publish liegen gelassen hat, z. B. ein Ticket, das nach
+  seinem Publish auf fertig gesetzt wurde
 - Auch Entwickler gleichen ab, nicht nur das Projektmanagement: Der
   Agent jedes Entwicklers überträgt die Tickets, die er angelegt oder
   geändert hat
@@ -217,8 +232,9 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
   Datei, deren Vorgang den letzten Status seines Wegs aus `statuses`
   erreicht hat, ist `closed` und verlässt den Sync
 - `repoUrl`, `repoBranch` — wohin die Links in Jira führen: Azure DevOps
-  oder GitHub. `repoBranch` ist zugleich der Hauptbranch, den der Push
-  prüft, Standard ist `main`
+  oder GitHub. `repoBranch` ist der Hauptbranch, Standard ist `main`:
+  Dorthin führen die Links auch für ein Ticket, das von einem anderen
+  Branch übertragen wurde
 - `fields` — die IDs der benutzerdefinierten Felder: die
   Akzeptanzkriterien, der Sprint, der Epic-Name, den Jira für ein neues
   Epic verlangt, der Epic-Link eines Tickets und die Schätzung; `null`
@@ -272,7 +288,7 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 | Labels | Die Labels des Vorgangs, neben dem Label des Repos; ein in Jira geändertes Label kommt mit `pull --write` zurück |
 | Sprint eines Tickets, vor dem ersten Komma | Der Sprint dieses Namens auf dem Board `board`, wenn er aktiv oder künftig ist |
 | Die Datei | Ein Remote Link auf die Datei, und die Fußzeile |
-| Was übertragen wurde | Eine unsichtbare Issue Property `pmRepo` mit dem Pfad und den Hashes beider Seiten |
+| Was übertragen wurde | Eine unsichtbare Issue Property `pmRepo` mit dem Pfad, dem Branch des Pushs und den Hashes beider Seiten |
 
 - Links im Text führen zu den Dateien des Repos
 - Ein Jira-Schlüssel steht als reiner Text da, z. B. `ABC-123`, nie als
@@ -298,6 +314,10 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 - `not linked yet` — die Datei nennt eine Jira-Nummer, aber der Sync hat
   diesen Vorgang nie geschrieben
 - `new in Jira` — ein Vorgang mit dem Label des Repos ohne Datei
+- `on a branch` — ein Vorgang mit dem Label des Repos, dessen Datei auf
+  einem anderen Branch liegt: Ein Push von diesem Branch hat ihn
+  angelegt, und `status` nennt den Branch. Er ist kein neuer Vorgang:
+  Schreibe nie eine Datei für ihn, er kommt mit seinem Branch
 - `missing in Jira` — die Datei nennt einen Vorgang, den es nicht gibt
 - `in sync` — nichts zu tun
 - `closed` — die Datei ist fertig und der Vorgang hat seinen letzten
@@ -309,10 +329,10 @@ Jira lesen die Stakeholder den Plan, und dort werden die Sprints geplant.
 
 ## Einen Sync durchführen <a id="run-a-sync"></a>
 
-`/gg-jira` führt diese Schritte auf dem Hauptbranch des Repos aus; der
-Coding-Agent führt sie aus, wann immer ein neues oder geändertes Epic
-oder Ticket dorthin gemergt wurde und wenn der Nutzer die Änderungen
-aus Jira haben will:
+`/gg-jira` führt diese Schritte auf dem Hauptbranch oder auf einem
+gepushten Branch des Repos aus; der Coding-Agent führt sie aus, wann
+immer ein Branch mit einem neuen oder geänderten Epic oder Ticket
+gepusht wurde und wenn der Nutzer die Änderungen aus Jira haben will:
 
 1. Jedes Epic in Takt mit seinen Tickets bringen: Schätzung, Status
    und die Zeilen seines Abschnitts `Tickets`, in jeder Sprachfassung,
@@ -324,13 +344,14 @@ aus Jira haben will:
    Markdown-Entwürfe. `pull --write` übernimmt Sprint, Lead und Labels
    in jede Sprachfassung
 4. Jede andere Änderung aus Jira in die Datei einarbeiten, in jeder
-   Sprachfassung; für jeden Vorgang, der neu in Jira ist, eine Datei
+   Sprachfassung; für jeden Vorgang, der `new in Jira` ist, eine Datei
    schreiben, benannt `<key>-<title>.md` in Kleinbuchstaben, mit dem
    Schlüssel im Feld `Jira`: ein Epic nach `epics`, alles andere nach
-   `tickets`
+   `tickets`. Für einen Vorgang, der `on a branch` ist, keine schreiben
 5. Committen, was die Schritte 1, 3 und 4 geändert haben, so wie das
-   Repo committet: `gg jira push` verweigert Dateien mit nicht
-   committeten Änderungen
+   Repo committet, und den Branch pushen: `gg jira push` verweigert
+   Dateien mit nicht committeten Änderungen und einen Branch, der nicht
+   gepusht ist
 6. `gg jira push <Dateien>` — sehen, was nach Jira ginge: die Dateien der
    Schritte 1, 3 und 4 und die, die der Agent angelegt oder geändert hat.
    Tickets gehen ohne erneute Nachfrage; ein neues Epic oder ein
@@ -341,9 +362,9 @@ aus Jira haben will:
    den Schritten 3 und 4 eingearbeitet wurden, nie eine Datei ohne
    vorheriges `pull`. Epics gehen vor Tickets, so bekommt ein neues
    Ticket den Schlüssel seines neuen Epics
-8. Die Dateien, die der Push umbenannt oder geändert hat, auf dem
-   Hauptbranch committen, so wie das Repo committet; wo der Hauptbranch
-   nur Pull Requests annimmt, sofort über einen Pull Request
+8. Die Dateien, die der Push umbenannt oder geändert hat, auf demselben
+   Branch committen, so wie das Repo committet, und den Branch erneut
+   pushen
 
 - Das Token erscheint nie in der Ausgabe, im Repo oder im Commit
 - Ohne Token, oder mit einem, das Jira ablehnt, gibt jeder `gg jira`-Befehl
@@ -364,9 +385,10 @@ aus Jira haben will:
 - Epics und Tickets werden getrennt gezählt: Der Jira-Schlüssel ersetzt
   nur die Nummer der Datei, die übertragen wird
 - Nach `push --write` sind die umbenannten Dateien nicht committet:
-  Committe sie auf dem Hauptbranch, so wie das Repo committet; wo der
-  Hauptbranch nur Pull Requests annimmt, sofort über einen Pull
-  Request. Nicht committet lassen sie sich nicht erneut übertragen
+  Committe sie auf demselben Branch, so wie das Repo committet, und
+  pushe den Branch erneut; sie erreichen den Hauptbranch mit dem Ticket.
+  Nicht committet oder nicht gepusht lassen sie sich nicht erneut nach
+  Jira übertragen
 
 ## Einen Konflikt auflösen <a id="resolve-a-conflict"></a>
 
@@ -394,5 +416,8 @@ aus Jira haben will:
 - Checkboxen kommen in Jira als die Zeichen `☐` und `☑` an, nicht als
   Checkliste zum Abhaken: Jira Data Center hat ohne Plugin keine
   eigenen Checklisten
-- Ein anderer Branch als der Hauptbranch wird nicht abgeglichen, ebenso
+- Ein Branch, der nicht gepusht ist, wird nicht abgeglichen, ebenso
   wenig eine Datei mit nicht committeten Änderungen
+- Die Links in Jira zeigen auf den Hauptbranch: Der Link eines Tickets,
+  das von einem anderen Branch übertragen wurde, führt ins Leere, bis
+  dieser Branch gemergt ist
