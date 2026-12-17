@@ -4,16 +4,13 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@ggdna/dna-plan': link:../dna_plan
-
 importers:
 
   .:
     dependencies:
       '@ggdna/dna-plan':
-        specifier: link:../dna_plan
-        version: link:../dna_plan
+        specifier: ^6.2.0
+        version: 6.2.0
     devDependencies:
       '@types/node':
         specifier: ^26.6.6
@@ -23,6 +20,10 @@ importers:
         version: 3.10.2
 
 packages:
+
+  '@ggdna/dna-plan@6.2.0':
+    resolution: {integrity: sha512-is5phvwC5qH3B034PCW4V/7I03UYIwBXd/gJC4renzH8JJU5l0sn/f3HBIs+9cXnnUSA8Fdn1yUMkk4kz61EaA==}
+    engines: {node: '>=24'}
 
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
@@ -36,6 +37,8 @@ packages:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
 snapshots:
+
+  '@ggdna/dna-plan@6.2.0': {}
 
   '@types/node@26.6.12':
     dependencies:
