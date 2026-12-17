@@ -9,4 +9,4 @@
 // coverage:ignore-file
 
 /// The version of the `dna_jira` package.
-const String dnaJiraVersion = '0.3.3';
+const String dnaJiraVersion = '0.3.4';

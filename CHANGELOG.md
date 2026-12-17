@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.3.4 - 2026-12-17
+
+### Added
+
+- The section `@pushed` "After a ticket is pushed" of the PM repo guide
+is replaced: push the new and changed epics and tickets to Jira, commit
+the renamed files and push again
+- The state `on a branch`: an issue another branch created. No file is
+written for it; it comes with its branch
 
 ### Changed
 
@@ -14,14 +22,6 @@ to the main branch and work once the ticket is merged
 with `jira.jsonc`, it runs `gg jira status` and pushes what is new or
 changed in the repo and committed and pushed, e.g. a ticket set to done
 after its publish
-
-### Added
-
-- The section `@pushed` "After a ticket is pushed" of the PM repo guide
-is replaced: push the new and changed epics and tickets to Jira, commit
-the renamed files and push again
-- The state `on a branch`: an issue another branch created. No file is
-written for it; it comes with its branch
 
 ## 0.3.3 - 2026-12-16
 
