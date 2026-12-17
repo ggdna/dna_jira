@@ -1,6 +1,6 @@
 ---
 name: gg-jira
-description: Syncs the epics and tickets of the PM repo with Jira in both directions - brings the epics in step with their tickets, shows what is new or changed on each side, works the Jira changes into every language copy, then pushes the files on the main branch with gg jira - tickets without asking again, epics with the approval of the project management. Use when the user says "/gg-jira", "Sync Jira", wants epics or tickets in Jira, wants to bring Jira changes into the repo, or right after a new or changed ticket was merged into the main branch.
+description: Syncs the epics and tickets of the PM repo with Jira in both directions - brings the epics in step with their tickets, shows what is new or changed on each side, works the Jira changes into every language copy, then pushes the committed and pushed files with gg jira - tickets without asking again, epics with the approval of the project management. Use when the user says "/gg-jira", "Sync Jira", wants epics or tickets in Jira, wants to bring Jira changes into the repo, right after the branch of a new or changed epic or ticket was pushed, or when starting to work in a PM repo that has jira.jsonc.
 ---
 
 # /gg-jira
@@ -15,13 +15,25 @@ each epic in step with its tickets" of
 - Epics and tickets go to Jira, finished ones too: their push creates
   and closes the issue. A file that is done and closed in Jira is
   `closed` and has left the sync
-- Only the main branch syncs: `gg jira push` refuses on another branch
-  and for files with uncommitted changes. Commit first. The main branch
-  is the branch `repoBranch` of `jira.jsonc` names, by default `main`
-- You trigger the sync: as soon as a new or changed ticket is merged
-  into the main branch, push it by name, without being asked again;
-  show the dry run, then send it. `--all` only when the user asks for
-  it and agreed to its dry run
+- What is committed and pushed syncs: `gg jira push` refuses while the
+  branch is not pushed, i.e. has no upstream or commits its upstream
+  does not have, and for files with uncommitted changes. Commit and
+  push first. The main branch, the branch `repoBranch` of `jira.jsonc`
+  names, by default `main`, needs no upstream
+- You trigger the sync: right after `gg do push`, or any other push of
+  the branch, push the epics and tickets you created or changed by
+  name, without being asked again; show the dry run, then send it.
+  `--all` only when the user asks for it and agreed to its dry run
+- Whenever you start working in a PM repo that has `jira.jsonc`, run
+  `gg jira status` first; push what is `new in repo` or
+  `changed in repo` and committed and pushed, tickets without asking
+  and epics as the next rule says, and tell the user what you sent.
+  This catches what an earlier session or a publish left behind, e.g.
+  a ticket set to done after its publish
+- The links in Jira point to the main branch: they work once the ticket
+  is merged
+- An issue `gg jira status` shows as `on a branch` was created by
+  another branch. Never write a file for it: it comes with its branch
 - Developers sync their tickets too. A new epic or a changed epic text
   goes only with the approval of the project management, the Product
   Owner or the project lead; for a developer, push an epic only when
@@ -60,11 +72,12 @@ each epic in step with its tickets" of
 4. Work every other change from Jira into the file, in every language
    copy: turn the Markdown drafts of `pull` into its sections, links to
    repo files back into relative links. On a conflict, ask the user point
-   by point which side wins. For an issue that is new in Jira, write a
-   file in every language, named `<key>-<title>.md`: an epic into
-   `epics`, anything else into `tickets`
-5. Commit what steps 1, 3 and 4 changed, on the main branch, the way the
-   repo commits
+   by point which side wins. For an issue that is `new in Jira`, write
+   a file in every language, named `<key>-<title>.md`: an epic into
+   `epics`, anything else into `tickets`. Write none for an issue that
+   is `on a branch`
+5. Commit what steps 1, 3 and 4 changed, the way the repo commits, and
+   push the branch
 6. Run `gg jira push <files>` with the files of steps 1, 3 and 4 and the
    epics and tickets you created or changed, and show what would go to
    Jira. Tickets go without asking again, and so does an epic whose
@@ -73,7 +86,7 @@ each epic in step with its tickets" of
 7. Run `gg jira push <files> --resolved <file> --write`, with
    `--resolved` for each file of steps 3 and 4
 8. Run `gg jira status` again; every file you sent is `in sync`. Commit
-   the files the push renamed to their Jira key on the main branch, the
-   way the repo commits; where the main branch only takes pull
-   requests, through a pull request right away. Uncommitted, they
-   cannot be pushed again
+   the files the push renamed to their Jira key on the same branch, the
+   way the repo commits, and push the branch again; they reach the main
+   branch with the ticket. Uncommitted or not pushed, they cannot be
+   pushed to Jira again

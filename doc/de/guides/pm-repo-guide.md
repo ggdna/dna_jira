@@ -567,13 +567,17 @@ Am Ticket wird im laufenden Sprint gearbeitet.
 - Der [Leitfaden Jira-Sync](jira-sync-guide.md) sagt, wie. Nichts wird von
   selbst abgeglichen: Der Coding-Agent stößt jeden Sync mit `gg jira` an;
   `/gg-jira` führt die ganze Runde aus
-- Nur was auf dem Hauptbranch liegt, geht nach Jira. Sobald ein neues
-  oder geändertes Ticket dorthin gemergt ist, überträgt der Agent es im
-  selben Zug, ohne erneute Nachfrage: Er zeigt den Probelauf und
-  überträgt, dann committet er die Dateien, die auf ihren
-  Jira-Schlüssel umbenannt wurden, auf dem Hauptbranch, so wie das Repo
-  committet; wo der Hauptbranch nur Pull Requests annimmt, sofort über
-  einen Pull Request
+- Epics und Tickets gehen nach Jira, sobald ihr Branch gepusht ist,
+  siehe [Nachdem ein Ticket gepusht ist](#after-a-ticket-is-pushed);
+  `gg jira push` verweigert, solange der Branch nicht gepusht ist oder
+  die Dateien nicht committet sind. Die Links in Jira zeigen auf den
+  Hauptbranch: Sie funktionieren, sobald das Ticket gemergt ist
+- Immer wenn der Agent die Arbeit im Repo beginnt, führt er zuerst
+  `gg jira status` aus, überträgt, was im Repo neu oder geändert und
+  committet und gepusht ist, und sagt dem Nutzer, was er übertragen hat
+- Einen Vorgang, den `gg jira status` als `on a branch` zeigt, hat ein
+  anderer Branch angelegt: Schreibe nie eine Datei für ihn, er kommt
+  mit seinem Branch
 - Auch Entwickler gleichen ihre Tickets ab. Ein neues Epic oder ein
   geänderter Epic-Text erreicht Jira erst, wenn das Projektmanagement es
   freigibt; der Agent eines Entwicklers überträgt ein Epic nur, wenn
@@ -805,6 +809,21 @@ Lass den Nutzer den Plan prüfen und überarbeite ihn, bis er ihn bestätigt.
 - Verweise im Blog-Beitrag, der das Ticket abschließt, auf den Plan
 - Behalte die Datei: Der Plan dokumentiert, warum die Dinge so sind, wie
   sie sind
+
+## Nachdem ein Ticket gepusht ist <a id="after-a-ticket-is-pushed"></a>
+
+- Sobald der Branch gepusht ist, der ein neues oder geändertes Epic
+  oder Ticket enthält, mit `gg do push` oder jedem anderen Push, bringt
+  der Coding-Agent sie im selben Zug nach Jira, mit Namen und ohne
+  erneute Nachfrage: Er zeigt den Probelauf, `gg jira push <Dateien>`,
+  und überträgt mit `--write`
+- Ein neues Epic oder ein geänderter Epic-Text wartet auf die Freigabe
+  des Projektmanagements; `--all` nur, wenn der Nutzer es verlangt
+- Danach committet er die Dateien, die der Push auf ihren
+  Jira-Schlüssel umbenannt hat, auf demselben Branch, so wie das Repo
+  committet, und pusht den Branch erneut; sie erreichen den Hauptbranch
+  mit dem Ticket
+- In einem Repo ohne `jira.jsonc` folgt auf den Push nichts
 
 ## Ein Ticket abschließen <a id="finish-a-ticket"></a>
 

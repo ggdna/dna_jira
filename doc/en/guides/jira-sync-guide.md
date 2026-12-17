@@ -25,7 +25,8 @@ stakeholders read the plan and where the sprints are planned.
   its file names one that is active or future
 - A ticket or epic that is done in the repo and closed in Jira has left
   the sync: Jira may make a closed issue read-only
-- Only what is on the main branch of the repo goes to Jira, see
+- They go as soon as their branch is pushed, not only once it is
+  merged: what is committed and pushed goes to Jira, see
   [Let the coding agent trigger the sync](#let-the-coding-agent-trigger-the-sync)
 - Each issue carries the label of the repo, which tells the sync which
   issues belong to it, and the labels of its file, see
@@ -37,25 +38,36 @@ stakeholders read the plan and where the sprints are planned.
   done. Each sync brings them in step first, so Jira follows the tickets
   without anyone moving the epic by hand
 - Issues made in Jira come into the repo too: the sync lists them, and
-  they get a file in every language
+  they get a file in every language. An issue another branch created is
+  none of them, see [Read the states](#read-the-states)
 
 ## Let the coding agent trigger the sync
 
 - Nothing syncs by itself: the coding agent triggers every sync with the
   commands of `gg jira`, when the work calls for it
-- Only what is on the main branch of the PM repo goes to Jira:
-  `gg jira push` refuses on another branch and for files with
-  uncommitted changes. The main branch is the branch `repoBranch` of
-  `jira.jsonc` names, by default `main`; the push checks exactly that.
-  A ticket written on a branch reaches Jira once the branch is merged
-- As soon as a new or changed ticket is merged into the main branch, the
-  agent pushes it in the same go, by name and without being asked again:
-  it shows the dry run, `gg jira push <files>`, and sends it with
-  `--write`
-- Then it commits the files the push renamed to their Jira key on the
-  main branch, the way the repo commits; where the main branch only
-  takes pull requests, through a pull request right away, see
+- Epics and tickets go to Jira as soon as their branch is pushed: right
+  after `gg do push`, or any other push of the branch, the agent runs
+  `gg jira push <files>` for the epics and tickets it created or
+  changed, by name and without being asked again: it shows the dry run
+  and sends it with `--write`
+- `gg jira push` refuses while the branch is not pushed, i.e. has no
+  upstream or commits its upstream does not have, and for files with
+  uncommitted changes. The main branch, the branch `repoBranch` of
+  `jira.jsonc` names, by default `main`, needs no upstream
+- Then the agent commits the files the push renamed to their Jira key
+  on the same branch, the way the repo commits, and pushes the branch
+  again; they reach the main branch with the ticket, see
   [Give a new epic or ticket its Jira number](#give-a-new-epic-or-ticket-its-jira-number)
+- The links in Jira point to the main branch, `repoBranch`: they work
+  once the ticket is merged
+- `gg jira status` shows an issue another branch created as
+  `on a branch`. Never write a file for it: it comes with its branch
+- Whenever the agent starts working in a PM repo that has `jira.jsonc`,
+  it runs `gg jira status` first and pushes what is `new in repo` or
+  `changed in repo` and committed and pushed: tickets without asking,
+  epics as the rule below says. It tells the user what it sent. This
+  catches what an earlier session or a publish left behind, e.g. a
+  ticket set to done after its publish
 - Developers sync too, not only the project management: the agent of
   every developer pushes the tickets it created or changed
 - Epics are created and changed by the project management only: a new
@@ -204,8 +216,8 @@ stakeholders read the plan and where the sprints are planned.
   whose issue has reached the last status of its path in `statuses` is
   `closed` and leaves the sync
 - `repoUrl`, `repoBranch` — where the links in Jira lead: Azure DevOps or
-  GitHub. `repoBranch` is also the main branch the push checks, by
-  default `main`
+  GitHub. `repoBranch` is the main branch, by default `main`: the links
+  lead there for a ticket pushed from another branch too
 - `fields` — the IDs of the custom fields: the acceptance criteria, the
   sprint, the epic name Jira wants for a new epic, the epic link of a
   ticket and the estimate; `null` leaves one out. Without a field for
@@ -257,7 +269,7 @@ stakeholders read the plan and where the sprints are planned.
 | Labels | The labels of the issue, next to the label of the repo; a label changed in Jira comes back with `pull --write` |
 | Sprint of a ticket, before the first comma | The sprint of the board `board` with that name, if active or future |
 | The file | A remote link to the file, and the footer |
-| What was synced | An invisible issue property `pmRepo` with the path and hashes of both sides |
+| What was synced | An invisible issue property `pmRepo` with the path, the branch of the push and the hashes of both sides |
 
 - Links in the text lead to the files of the repo
 - A Jira key is written as plain text, e.g. `ABC-123`, never as a link:
@@ -282,6 +294,10 @@ stakeholders read the plan and where the sprints are planned.
 - `not linked yet` — the file names a Jira number, but the sync has
   never written that issue
 - `new in Jira` — an issue with the label of the repo that has no file
+- `on a branch` — an issue with the label of the repo whose file is on
+  another branch: a push from that branch created it, and `status` names
+  the branch. It is no new issue: never write a file for it, it comes
+  with its branch
 - `missing in Jira` — the file names an issue that does not exist
 - `in sync` — nothing to do
 - `closed` — the file is done and the issue has reached its last status:
@@ -293,9 +309,10 @@ stakeholders read the plan and where the sprints are planned.
 
 ## Run a sync
 
-`/gg-jira` runs these steps on the main branch of the repo; the coding
-agent runs them whenever a new or changed epic or ticket was merged
-into it, and when the user wants the changes from Jira:
+`/gg-jira` runs these steps on the main branch or on a pushed branch of
+the repo; the coding agent runs them whenever a branch with a new or
+changed epic or ticket was pushed, and when the user wants the changes
+from Jira:
 
 1. Bring every epic in step with its tickets: its estimate, its status
    and the rows of its section `Tickets`, in every language copy, as
@@ -307,11 +324,13 @@ into it, and when the user wants the changes from Jira:
    `pull --write` takes over the sprint, the lead and the labels into
    every language copy
 4. Work every other change from Jira into the file, in every language
-   copy; write a file for each issue that is new in Jira, named
+   copy; write a file for each issue that is `new in Jira`, named
    `<key>-<title>.md` in lower case, with the key in the field `Jira`:
-   an epic into `epics`, everything else into `tickets`
-5. Commit what steps 1, 3 and 4 changed, the way the repo commits:
-   `gg jira push` refuses files with uncommitted changes
+   an epic into `epics`, everything else into `tickets`. Write none for
+   an issue that is `on a branch`
+5. Commit what steps 1, 3 and 4 changed, the way the repo commits, and
+   push the branch: `gg jira push` refuses files with uncommitted
+   changes and a branch that is not pushed
 6. `gg jira push <files>` — see what would go to Jira: the files of
    steps 1, 3 and 4 and the ones the agent created or changed. Tickets
    go without asking again; a new epic or a changed epic text waits for
@@ -321,9 +340,8 @@ into it, and when the user wants the changes from Jira:
    `--resolved` names each file whose Jira changes were worked in in
    steps 3 and 4, never a file that was not pulled first. Epics go
    before tickets, so a new ticket gets the key of its new epic
-8. Commit the files the push renamed or changed on the main branch,
-   the way the repo commits; where the main branch only takes pull
-   requests, through a pull request right away
+8. Commit the files the push renamed or changed on the same branch,
+   the way the repo commits, and push the branch again
 
 - The token never appears in the output, the repo or the commit
 - Without a token, or with one Jira rejects, every `gg jira` command
@@ -343,9 +361,9 @@ into it, and when the user wants the changes from Jira:
 - Epics and tickets are numbered apart: the Jira key replaces only the
   number of the file that is pushed
 - After `push --write` the renamed files are uncommitted: commit them
-  on the main branch the way the repo commits; where the main branch
-  only takes pull requests, through a pull request right away.
-  Uncommitted, they cannot be pushed again
+  on the same branch the way the repo commits and push the branch
+  again; they reach the main branch with the ticket. Uncommitted or not
+  pushed, they cannot be pushed to Jira again
 
 ## Resolve a conflict
 
@@ -372,5 +390,7 @@ into it, and when the user wants the changes from Jira:
 - Checkboxes reach Jira as the characters `☐` and `☑`, not as a
   checklist to tick: Jira Data Center has no native checklists without
   a plugin
-- A branch other than the main branch is not synced, nor is a file with
+- A branch that is not pushed is not synced, nor is a file with
   uncommitted changes
+- The links in Jira point to the main branch: the link of a ticket
+  pushed from another branch leads nowhere until that branch is merged
