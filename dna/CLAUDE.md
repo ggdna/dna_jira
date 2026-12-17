@@ -7,16 +7,27 @@ rules are in `doc/en/guides/jira-sync-guide.md` and
 - A repo with `jira.jsonc` syncs its epics and tickets with Jira. Nothing
   syncs by itself: you trigger every sync with `gg jira`; `/gg-jira`
   runs the whole round
-- Only what is on the main branch goes to Jira, the branch `repoBranch`
-  of `jira.jsonc` names, by default `main`: `gg jira push` refuses on
-  another branch and for files with uncommitted changes
-- As soon as a new or changed ticket is merged into the main branch,
-  push it in the same go, without being asked again:
-  `gg jira push <files>` shows the dry run, `--write` sends it. Then
-  commit the files renamed to their Jira key on the main branch, the
-  way the repo commits; where the main branch only takes pull requests,
-  through a pull request right away. `--all` only when the user asks for it and
-  agreed to its dry run
+- Epics and tickets go to Jira as soon as their branch is pushed: right
+  after `gg do push`, or any other push of the branch, run
+  `gg jira push <files>` for the epics and tickets you created or
+  changed, show the dry run and send it with `--write`, without being
+  asked again. `gg jira push` refuses while the branch is not pushed or
+  the files are not committed. `--all` only when the user asks for it
+  and agreed to its dry run
+- Then commit the files renamed to their Jira key on the same branch,
+  the way the repo commits, and push again; they reach the main branch
+  with the ticket
+- The links in Jira point to the main branch, the branch `repoBranch`
+  of `jira.jsonc` names, by default `main`: they work once the ticket
+  is merged
+- Whenever you start working in a repo with `jira.jsonc`, run
+  `gg jira status` first; push what is `new in repo` or
+  `changed in repo` and committed and pushed, tickets without asking
+  and epics as the next rule says, and tell the user what you sent.
+  This catches what an earlier session or a publish left behind, e.g.
+  a ticket set to done after its publish
+- `gg jira status` shows an issue another branch created as
+  `on a branch`; never write a file for it, it comes with its branch
 - Developers sync their tickets too. A new epic or a changed epic text
   goes to Jira only with the approval of the project management; for a
   developer, push an epic only when its sole changes are the estimate,

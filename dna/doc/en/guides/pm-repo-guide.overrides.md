@@ -8,12 +8,16 @@
 - The [Jira sync guide](jira-sync-guide.md) says how. Nothing syncs by
   itself: the coding agent triggers every sync with `gg jira`;
   `/gg-jira` runs the whole round
-- Only what is on the main branch goes to Jira. As soon as a new or
-  changed ticket is merged into it, the agent pushes it in the same go,
-  without being asked again: it shows the dry run and sends it, then
-  commits the files renamed to their Jira key on the main branch, the
-  way the repo commits; where the main branch only takes pull requests,
-  through a pull request right away
+- Epics and tickets go to Jira as soon as their branch is pushed, see
+  [After a ticket is pushed](#after-a-ticket-is-pushed); `gg jira push`
+  refuses while the branch is not pushed or the files are not committed.
+  The links in Jira point to the main branch: they work once the ticket
+  is merged
+- Whenever the agent starts working in the repo, it runs
+  `gg jira status` first, pushes what is new or changed in the repo and
+  committed and pushed, and tells the user what it sent
+- An issue `gg jira status` shows as `on a branch` was created by
+  another branch: never write a file for it, it comes with its branch
 - Developers sync their tickets too. A new epic or a changed epic text
   reaches Jira only when the project management approves it; the agent
   of a developer pushes an epic only when its sole changes are the
@@ -51,3 +55,16 @@
 - The person is assigned at export time only, never in the ticket file
 - Translate the exports too: the summaries and descriptions, never the
   header row, the keys, the IDs or the names, so Jira imports each of them
+
+## @pushed After a ticket is pushed
+
+- Once the branch that holds a new or changed epic or ticket is pushed,
+  with `gg do push` or any other push, the coding agent brings them to
+  Jira in the same go, by name and without being asked again: it shows
+  the dry run, `gg jira push <files>`, and sends it with `--write`
+- A new epic or a changed epic text waits for the approval of the
+  project management; `--all` only when the user asks for it
+- Then it commits the files the push renamed to their Jira key on the
+  same branch, the way the repo commits, and pushes the branch again;
+  they reach the main branch with the ticket
+- In a repo without `jira.jsonc` nothing follows the push
